@@ -1,0 +1,36 @@
+# AmazingHand webcam hand mimic
+
+University project (BE-GY 6353): a webcam tracks a right hand with MediaPipe and the
+Pollen Robotics AmazingHand copies the bending of each finger in real time.
+
+- Plan, checkpoints, results, prompt log, AI mistakes log: [TASK_HAND_MIMIC.md](TASK_HAND_MIMIC.md)
+- Hand settings (servo IDs, MiddlePos, safe angles): [AmazingHand_Setting.pdf](AmazingHand_Setting.pdf)
+- Lecture notes: [PROJECT_NOTES.md](PROJECT_NOTES.md)
+- Our code: [hand_mimic/](hand_mimic/) (`hand_driver.py` is the only code that writes to the servos)
+
+## Setup
+
+```bash
+# 1. Pollen's official repo goes next to hand_mimic/ (not part of this repo)
+git clone https://github.com/pollen-robotics/AmazingHand.git
+
+# 2. Python 3.12 conda env
+conda create -n amazinghand python=3.12
+conda run --no-capture-output -n amazinghand python -m pip install -r hand_mimic/requirements.txt
+```
+
+Always run scripts with `conda run --no-capture-output -n amazinghand python ...`
+(plain `conda run` gives Python no keyboard input, so the "press Enter before the first move" prompt fails).
+
+## Tests (in order)
+
+| Script | Hardware | What it checks |
+|---|---|---|
+| `hand_mimic/tools/check_env.py` | none | package versions, MediaPipe API |
+| `hand_mimic/tools/check_camera.py` | webcam | one frame (needs camera permission for the terminal) |
+| `hand_mimic/tools/find_port.py` | USB | finds the hand's serial port |
+| `hand_mimic/tools/read_positions.py` | hand, read only | 8 servo positions relative to MiddlePos, voltage |
+| `hand_mimic/tools/test_clamp.py` | none | driver clamping and safe stop with a fake controller |
+| `hand_mimic/tools/test_driver.py` | hand **moves** | poses, read-back error, single fingers, `--ctrlc` safe stop |
+
+Power: **5 V only**. If a servo buzzes or gets warm, unplug the 5 V supply.

@@ -1,0 +1,22 @@
+# Pollen's official repo: clone it separately (see README.md)
+AmazingHand/
+
+# course slides (instructors' material)
+lectures/
+
+# Python / environments
+.venv/
+__pycache__/
+*.pyc
+
+# webcam images and videos may show people: never commit them
+hand_mimic/logs/*.jpg
+hand_mimic/logs/*.jpeg
+hand_mimic/logs/*.png
+hand_mimic/logs/*.mp4
+hand_mimic/logs/*.mov
+
+# MediaPipe model files (downloaded, large)
+*.task
+
+.DS_Store
