@@ -101,6 +101,7 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="print target angles, send nothing")
     ap.add_argument("--filter", choices=FILTERS, default="euro")
     ap.add_argument("--deadband", type=float, default=2.0, help="min angle change (deg) to resend a finger")
+    ap.add_argument("--camera", type=int, default=0, help="webcam index")
     ap.add_argument("--port")
     args = ap.parse_args()
 
@@ -112,7 +113,7 @@ def main():
     driver = None if args.dry_run else HandDriver(port=args.port)
     mode = "DRY RUN (nothing sent)" if args.dry_run else f"ROBOT on {driver.port}, speed {SAFE_SPEED}"
     print(mode)
-    tr = HandTracker()
+    tr = HandTracker(camera=args.camera)
     frames, t_start = 0, None
     mimic = None
     try:

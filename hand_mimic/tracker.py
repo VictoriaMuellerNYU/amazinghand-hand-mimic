@@ -226,6 +226,9 @@ class ThreadedCapture:
     returned before (waits for one if needed). So slow processing skips old frames instead
     of falling a whole camera frame behind."""
 
+    STARTUP_TIMEOUT = 8.0
+    FRAME_TIMEOUT = 2.0
+
     def __init__(self, cap):
         self.cap = cap
         self._cond = threading.Condition()
@@ -236,9 +239,16 @@ class ThreadedCapture:
         self._th.start()
 
     def _loop(self):
+        frame_deadline = time.monotonic() + self.STARTUP_TIMEOUT
         while self._run:
             ok, frame = self.cap.read()
             t = time.perf_counter()
+            # AVFoundation can return an empty read at startup or between frames.
+            if not ok and time.monotonic() < frame_deadline:
+                time.sleep(0.05)
+                continue
+            if ok:
+                frame_deadline = time.monotonic() + self.FRAME_TIMEOUT
             with self._cond:
                 self._ok = ok
                 if ok:
@@ -249,7 +259,8 @@ class ThreadedCapture:
 
     def read(self):
         with self._cond:
-            self._cond.wait_for(lambda: self._seq > self._last_seq or not self._ok, timeout=2.0)
+            timeout = self.STARTUP_TIMEOUT if self._last_seq == 0 else self.FRAME_TIMEOUT
+            self._cond.wait_for(lambda: self._seq > self._last_seq or not self._ok, timeout=timeout)
             if self._seq == self._last_seq:
                 return False, None
             self._last_seq = self._seq
