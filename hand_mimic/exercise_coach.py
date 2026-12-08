@@ -1,7 +1,8 @@
-"""Coach a set of open, curl, and reopen repetitions with the webcam."""
+"""Coach a set of guided hand exercises with the webcam."""
 
 import argparse
 from contextlib import ExitStack
+from dataclasses import dataclass
 
 from hand_config import FINGERS
 
@@ -13,9 +14,25 @@ DEMO_CURL = 0.80
 WINDOW = "AmazingHand | Exercise Coach"
 
 
+@dataclass(frozen=True)
+class Exercise:
+    name: str
+    cue: str
+    curled: tuple[str, ...]
+
+
+EXERCISES = {
+    "full": Exercise("Full-hand curl", "Curl all fingers", tuple(FINGERS)),
+    "index": Exercise("Index curl", "Bend only your index", ("index",)),
+    "thumb": Exercise("Thumb curl", "Bend only your thumb", ("thumb",)),
+    "scissors": Exercise("Scissors pose", "Show a V with your fingers", ("ring", "thumb")),
+}
+
+
 class ExerciseSet:
-    def __init__(self, repetitions):
+    def __init__(self, repetitions, exercise=EXERCISES["full"]):
         self.goal = repetitions
+        self.exercise = exercise
         self.reset()
 
     def reset(self):
@@ -35,7 +52,9 @@ class ExerciseSet:
         if not values or any(value is None for value in values):
             self.hold_start = None
             return
-        target_met = min(values) >= CURL_MIN if self.phase == "curl" else max(values) <= OPEN_MAX
+        curled = self.exercise.curled if self.phase == "curl" else ()
+        target_met = all(value >= CURL_MIN if finger in curled else value <= OPEN_MAX
+                         for finger, value in zip(FINGERS, values))
         if not target_met:
             self.hold_start = None
             return
@@ -71,7 +90,9 @@ def run(args):
         print("Calibrate with tracker.py first. Record an open hand with O and a fist with F.")
         return 1
 
-    exercise = ExerciseSet(args.reps)
+    exercise_keys = tuple(EXERCISES)
+    selection = exercise_keys.index(args.exercise)
+    exercise = ExerciseSet(args.reps, EXERCISES[args.exercise])
     smoothing = CurlFilter("euro")
     if not args.live:
         print("Camera only. To move the robot, start with --live --port COM4 (or your robot port).")
@@ -110,25 +131,29 @@ def run(args):
             show_curl = exercise.phase == "curl"
             if driver is not None and show_curl != robot_curled:
                 if show_curl:
-                    driver.set_curls(dict.fromkeys(FINGERS, DEMO_CURL))
+                    driver.set_curls({finger: DEMO_CURL if finger in exercise.exercise.curled else 0.0
+                                      for finger in FINGERS})
                 else:
                     driver.open_hand()
                 robot_curled = show_curl
 
             progress = (now - exercise.hold_start) / HOLD_SECONDS if exercise.hold_start is not None else 0.0
-            image = screen.draw(draw(result, show_status=False), exercise.phase, exercise.completed,
-                                exercise.goal, curls, exercise.last_range, progress)
+            image = screen.draw(draw(result, show_status=False), exercise, curls, progress)
             cv2.imshow(WINDOW, image)
             key = cv2.waitKey(1) & 0xFF
             if key in (ord("q"), 27) or cv2.getWindowProperty(WINDOW, cv2.WND_PROP_VISIBLE) < 1:
                 break
-            if key == ord(" ") and exercise.phase == "done":
+            if key == ord("e"):
+                selection = (selection + 1) % len(exercise_keys)
+                exercise = ExerciseSet(args.reps, EXERCISES[exercise_keys[selection]])
+            elif key == ord(" ") and exercise.phase == "done":
                 exercise.reset()
     return 0
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--exercise", choices=EXERCISES, default="full", help="starting exercise (default: full)")
     parser.add_argument("--reps", default=5, type=int, help="repetitions per set (default: 5)")
     parser.add_argument("--camera", default=0, type=int, help="webcam index (default: 0)")
     parser.add_argument("--live", action="store_true", help="demonstrate cues on the robot hand")

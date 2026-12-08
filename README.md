@@ -54,4 +54,7 @@ With the same open-hand and fist webcam calibration, run
 Hold each pose until the prompt changes. The webcam view shows live curl bars and the previous
 repetition’s curl change for each finger on the calibrated 0–1 scale.
 Use `--reps` to change the set size or `--live --port COM4` for robot demonstrations.
-Press Space after completing a set to repeat it. Press Q or Esc to quit.
+Press E to cycle between full-hand curls, isolated index curls, isolated thumb curls, and scissors.
+Switching exercises starts a new set. Use `--exercise index`, `--exercise thumb`, or
+`--exercise scissors` to start with a specific movement. Press Space after completing a set to
+repeat it. Press Q or Esc to quit.
