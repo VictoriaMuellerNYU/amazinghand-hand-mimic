@@ -206,6 +206,11 @@ class Round:
     def _go(self, state, t):
         self.state, self.t_state = state, t
 
+    @property
+    def armed(self):
+        """May a fist hold start the next round? False right after I threw rock (D1)."""
+        return self._armed
+
     def hold_progress(self, t):
         """0..1 progress of the fist hold in READY (for the progress ring)."""
         if self.state != READY or not self._armed or self._fist_since is None:

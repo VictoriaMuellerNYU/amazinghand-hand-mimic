@@ -290,8 +290,92 @@ def test_state_machine():
     check("Space in READY starts the countdown", sim.r.current is not None and sim.r.state != READY)
 
 
+class RecDriver:
+    """Fake HandDriver: records set_curls calls."""
+
+    def __init__(self):
+        self.calls = []
+
+    def set_curls(self, curls, speed):
+        self.calls.append((dict(curls), speed))
+        return curls
+
+
+def test_pose_mover():
+    from rps_poses import POSES, PoseMover
+    clock = [0.0]
+    d = RecDriver()
+    m = PoseMover(d, stagger=0.12, clock=lambda: clock[0])   # default late fingers: index, middle, ring
+    m.show("paper", 3)
+    check("first move (start unknown): one command, all 4 fingers, no stagger",
+          len(d.calls) == 1 and set(d.calls[0][0]) == set(POSES["paper"]) and not m.busy)
+    m.show("rock", 7)
+    first = d.calls[-1][0]
+    check("paper -> rock (default): thumb now, index/middle/ring held back",
+          first == {"thumb": 1.0} and m.busy)
+    clock[0] = 0.119
+    early = m.update()
+    clock[0] = 0.121
+    sent = m.update()
+    check("index/middle/ring sent together at +120 ms, not at +119 ms, same speed", not early and sent
+          and d.calls[-1] == ({"index": 1.0, "middle": 1.0, "ring": 1.0}, 7) and not m.busy)
+    n = len(d.calls)
+    for a, b in (("rock", "paper"), ("rock", "scissors"), ("scissors", "rock"), ("scissors", "paper")):
+        m.show(a, 7)
+        m.update(t=1e9)
+        k = len(d.calls)
+        m.show(b, 7)
+        if m.busy or len(d.calls) != k + 1 or set(d.calls[-1][0]) != set(POSES[b]):
+            break
+    else:
+        b = None
+    check("rock->paper, rock->scissors, scissors->rock, scissors->paper: one command, no stagger",
+          b is None, f"(failed at {b})" if b else "")
+    # paper -> scissors closes ring + thumb, not index: no stagger
+    m.show("paper", 7)
+    m.update(t=1e9)
+    m.show("scissors", 7)
+    check("paper -> scissors (index stays open): no stagger", not m.busy)
+    # pump close: both close from 0.7 -> 1
+    m.show("rock", 3)
+    m.update(t=1e9)
+    m.pump(0.3, 3)
+    check("pump loosen (opening): no stagger", not m.busy)
+    m.show("rock", 3, t=10.0)
+    check("pump close at speed 3: NOT staggered (stagger only above speed 3)",
+          not m.busy and set(d.calls[-1][0]) == set(POSES["rock"]))
+    m.pump(0.3, 7)
+    m.show("rock", 7, t=10.0)
+    check("pump close at speed 7: staggered", m.busy and "index" not in d.calls[-1][0])
+    m.update(t=1e9)
+    m.show("paper", 3)
+    m.show("rock", 3)
+    check("paper -> rock at speed 3: one command", not m.busy and set(d.calls[-1][0]) == set(POSES["rock"]))
+    # a new command cancels a waiting thumb
+    m.show("paper", 7, t=10.05)
+    check("new command while the index waits: waiting index dropped, new pose sent whole",
+          not m.busy and set(d.calls[-1][0]) == set(POSES["paper"]) and m.update(t=11) is False)
+    d2 = RecDriver()
+    m2 = PoseMover(d2, 0.1, late=("index", "middle"), clock=lambda: 0.0)
+    m2.show("paper")
+    m2.show("rock", 7)
+    check("late=(index, middle): thumb + ring first", d2.calls[-1][0] == {"thumb": 1.0, "ring": 1.0})
+    d3 = RecDriver()
+    m3 = PoseMover(d3, 0.0, late=("index", "middle", "ring"), late_speed=5, clock=lambda: 0.0)
+    m3.show("paper")
+    m3.show("rock", 7)
+    check("stagger 0 + late_speed 5: thumb at 7 and the 3 fingers at 5, same moment",
+          d3.calls[-2:] == [({"thumb": 1.0}, 7), ({"index": 1.0, "middle": 1.0, "ring": 1.0}, 5)]
+          and not m3.busy)
+    m3.show("paper", 7)
+    m3.show("rock", 4)
+    check("late_speed never makes a finger FASTER (speed 4 command -> 4, not 5)", d3.calls[-1][1] == 4)
+    check("stagger 0 = old behaviour (one command)", (lambda m0: (m0.show("paper", 7), m0.show("rock", 7),
+          not m0.busy and len(d0.calls) == 2))(PoseMover(d0 := RecDriver(), 0.0))[-1])
+
+
 def main():
-    for t in (test_winner, test_classifier, test_fair, test_rigged, test_state_machine):
+    for t in (test_winner, test_classifier, test_fair, test_rigged, test_state_machine, test_pose_mover):
         print(f"\n--- {t.__name__}")
         t()
     print(f"\n{sum(results)} / {len(results)} pass")
