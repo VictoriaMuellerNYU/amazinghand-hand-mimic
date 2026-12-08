@@ -46,3 +46,12 @@ Add `--live --port COM4` to show the sequence with the robot on Windows, using y
 Press Space, watch the rock, paper, and scissors cues, then lower your hand briefly when prompted.
 Repeat the sequence with your right hand and hold each gesture until it registers. After a correct
 round, Space starts the next round with one added cue. Press Q or Esc to exit.
+
+## Hand Exercise Coach
+
+With the same open-hand and fist webcam calibration, run
+`python hand_mimic/exercise_coach.py` for five guided open–curl–reopen repetitions.
+Hold each pose until the prompt changes. The webcam view shows live curl bars and the previous
+repetition’s curl change for each finger on the calibrated 0–1 scale.
+Use `--reps` to change the set size or `--live --port COM4` for robot demonstrations.
+Press Space after completing a set to repeat it. Press Q or Esc to quit.
