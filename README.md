@@ -50,14 +50,17 @@ round, Space starts the next round with one added cue. Press Q or Esc to exit.
 ## Hand Exercise Coach
 
 With the same open-hand and fist webcam calibration, run
-`python hand_mimic/exercise_coach.py` for five guided open–curl–reopen repetitions.
-Hold each pose until the prompt changes. The webcam view shows live curl bars and the previous
-repetition’s curl change for each finger on the calibrated 0–1 scale.
-Use `--reps` to change the set size or `--live --port COM4` for robot demonstrations.
-Press E to cycle between full-hand curls, isolated index curls, isolated thumb curls, and scissors.
-Switching exercises starts a new set. Use `--exercise index`, `--exercise thumb`, or
-`--exercise scissors` to start with a specific movement. Press Space after completing a set to
-repeat it. Press Q or Esc to quit.
+`python hand_mimic/exercise_coach.py` for guided active hand movement. Start from a relaxed
+open hand, make a loose fist, then reopen. Press E or start with `--exercise index` to practice
+index abduction and return. Start with the fingers together, move the straight index finger
+toward the thumb, then bring it back alongside the middle finger.
+
+The coach captures a fresh starting position for each set. It reports relative curl change
+for open–close and a webcam estimate in degrees for index spread. These are prototype
+feedback measures. Use `--reps` to change the demo set size or `--live --port COM4` for
+robot demonstrations. Press Space after completing a set to repeat it. Press Q or Esc to quit.
+
+Exercise reference: [Cambridge University Hospitals hand therapy active finger exercises](https://www.cuh.nhs.uk/patient-information/hand-therapy-active-finger-exercises/).
 
 ## Prosthetic Grasp Bench Test
 

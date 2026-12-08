@@ -16,13 +16,13 @@ class ExerciseScreen:
         for y, height in ((96, 200), (308, 246), (566, 142)):
             ui.rrect(self.base, ui.SIDE_X, y, ui.SIDE_W, height, 16, ui.PANEL, border=ui.EDGE)
         self.label(self.base, "FINGER CURL", 326, ui.YOU)
-        self.label(self.base, "LAST REP CURL CHANGE", 584, ui.YOU)
+        self.label(self.base, "MOVEMENT FROM START", 584, ui.YOU)
 
     @staticmethod
     def label(image, text, y, color=ui.TEXT, size=17):
         ui.TXT.draw(image, text, (ui.SIDE_X + 20, y), size, color)
 
-    def draw(self, frame, exercise, curls, hold_progress):
+    def draw(self, frame, exercise, curls, signal, hold_progress):
         image = self.base.copy()
         x, y, width, height = ui.CAM
         ui.rrect(image, x, y, width, height, 16, ui.PANEL, border=ui.EDGE)
@@ -35,12 +35,14 @@ class ExerciseScreen:
 
         phase = exercise.phase
         self.label(image, exercise.exercise.name.upper(), 114, ui.YOU)
-        instruction = {"open": "Open your hand", "curl": exercise.exercise.cue,
-                       "reopen": "Open your hand again", "done": "Set complete"}[phase]
+        movement = exercise.exercise
+        instruction = {"open": movement.neutral_cue, "move": movement.cue,
+                       "return": movement.return_cue, "done": "Set complete"}[phase]
         self.label(image, instruction, 146, ui.TEXT, 25)
         status = ("Space to repeat" if phase == "done" else
-                  "Show your right hand" if curls is None else "Hold the pose")
-        self.label(image, status, 189, ui.AMBER if curls is None else ui.TEXT)
+                  "Show your right hand" if curls is None else
+                  "Relax and straighten your fingers" if signal is None else "Move gently, then hold")
+        self.label(image, status, 189, ui.AMBER if signal is None and phase != "done" else ui.TEXT)
         self.label(image, f"{exercise.completed} / {exercise.goal} reps", 231, ui.TEXT, 27)
         self.label(image, "E change exercise   /   Q or Esc quit", 272, ui.MUTED, 14)
         ui.ring(image, (ui.SIDE_X + ui.SIDE_W - 42, 236), 18, hold_progress, ui.YOU, th=4)
@@ -57,12 +59,11 @@ class ExerciseScreen:
                         (ui.SIDE_X + ui.SIDE_W - 20, row), 17, ui.TEXT, anchor="rt")
         self.label(image, "0 open   /   1 fist", 522, ui.MUTED, 15)
 
-        if exercise.last_range is None:
-            self.label(image, "Finish one rep to see your results", 633, ui.MUTED, 16)
-        else:
-            column_width = (ui.SIDE_W - 32) // len(FINGERS)
-            for index, (finger, value) in enumerate(zip(FINGERS, exercise.last_range)):
-                center = ui.SIDE_X + 16 + (index + 0.5) * column_width
-                ui.TXT.draw(image, finger.capitalize(), (center, 625), 15, ui.MUTED, anchor="ct")
-                ui.TXT.draw(image, f"{value:.2f}", (center, 655), 23, ui.TEXT, anchor="ct")
+        lateral = movement.lateral
+        self.label(image, "Webcam estimate (deg)" if lateral else "Calibrated curl change", 611, ui.MUTED, 15)
+        for label, value, y in (("Now", exercise.movement(signal), 640),
+                                ("Last rep hold", exercise.last_range, 674)):
+            self.label(image, label, y, size=16)
+            reading = "--" if value is None else f"{value:.1f}" if lateral else f"{value:.2f}"
+            ui.TXT.draw(image, reading, (ui.SIDE_X + ui.SIDE_W - 20, y), 17, ui.TEXT, anchor="rt")
         return image
