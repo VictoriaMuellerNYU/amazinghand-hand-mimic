@@ -1,6 +1,6 @@
 """Checkpoint 2 unit tests for hand_driver.py. NO HARDWARE: uses a fake controller.
 
-Run:  conda run --no-capture-output -n amazinghand python hand_mimic/tools/test_clamp.py
+Run:  hand_mimic/run.sh hand_mimic/tools/test_clamp.py
 Exit code 0 = all tests pass.
 """
 import math

@@ -1,6 +1,6 @@
 """Checkpoint 1: list serial ports and pick the hand's port automatically.
 
-Run:  conda run --no-capture-output -n amazinghand python hand_mimic/tools/find_port.py
+Run:  hand_mimic/run.sh hand_mimic/tools/find_port.py
 Exit code 0 = exactly one USB serial port found (printed), 1 = none or several.
 Does not open the port.
 """

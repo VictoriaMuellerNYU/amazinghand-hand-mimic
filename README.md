@@ -16,11 +16,13 @@ git clone https://github.com/pollen-robotics/AmazingHand.git
 
 # 2. Python 3.12 conda env
 conda create -n amazinghand python=3.12
-conda run --no-capture-output -n amazinghand python -m pip install -r hand_mimic/requirements.txt
+hand_mimic/run.sh -m pip install -r hand_mimic/requirements.txt
 ```
 
-Always run scripts with `conda run --no-capture-output -n amazinghand python ...`
-(plain `conda run` gives Python no keyboard input, so the "press Enter before the first move" prompt fails).
+Always run scripts with `hand_mimic/run.sh <script>`: it starts the env's python with no conda
+process in between. Do **not** use `conda run`: it gives Python no keyboard input (the "press Enter
+before the first move" prompt fails), and on Ctrl+C conda exits first (`CondaError: KeyboardInterrupt`)
+while the safe stop is still running.
 
 ## Tests (in order)
 

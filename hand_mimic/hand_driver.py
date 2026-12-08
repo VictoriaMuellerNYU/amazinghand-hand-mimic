@@ -135,8 +135,8 @@ class HandDriver:
         except EOFError:
             raise RuntimeError(
                 "no keyboard input (stdin closed), so the first move cannot be confirmed; "
-                "the hand was NOT moved. Run with 'conda run --no-capture-output -n amazinghand python ...' "
-                "(plain 'conda run' gives Python no stdin) or after 'conda activate amazinghand'") from None
+                "the hand was NOT moved. Run with 'hand_mimic/run.sh <script>' "
+                "(plain 'conda run' gives Python no stdin)") from None
         self.confirm_first_move = False
 
     # ---------- public API ----------

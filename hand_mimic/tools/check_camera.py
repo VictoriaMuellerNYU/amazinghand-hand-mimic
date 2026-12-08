@@ -1,6 +1,6 @@
 """Checkpoint 0, test 2: open the webcam, grab one frame, save it and show it.
 
-Run:  conda run --no-capture-output -n amazinghand python hand_mimic/tools/check_camera.py [--index 0] [--no-window]
+Run:  hand_mimic/run.sh hand_mimic/tools/check_camera.py [--index 0] [--no-window]
 No robot involved. Exit code 0 = got a frame, 1 = camera failed.
 
 On macOS the app that runs Python (Terminal, iTerm, VS Code, Claude) needs camera

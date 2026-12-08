@@ -1,6 +1,6 @@
 """Checkpoint 0, test 1: import every package we need and print its version.
 
-Run:  conda run --no-capture-output -n amazinghand python hand_mimic/tools/check_env.py
+Run:  hand_mimic/run.sh hand_mimic/tools/check_env.py
 Exit code 0 = all packages imported, 1 = at least one failed.
 """
 import importlib

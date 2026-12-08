@@ -1,0 +1,603 @@
+phase,t,right,n_hands,n_left,n_right_label,right_score,read_ms,detect_ms,state
+right,963776.332786333,True,1,0,1,0.982,5.69,24.46,RIGHT hand
+right,963776.401428958,True,1,0,1,0.982,27.1,26.44,RIGHT hand
+right,963776.468292166,True,1,0,1,0.981,24.71,26.84,RIGHT hand
+right,963776.535758333,True,1,0,1,0.981,24.85,27.58,RIGHT hand
+right,963776.602590916,True,1,0,1,0.98,23.79,27.95,RIGHT hand
+right,963776.668874708,True,1,0,1,0.983,23.49,27.48,RIGHT hand
+right,963776.735648916,True,1,0,1,0.98,24.17,27.51,RIGHT hand
+right,963776.8025715,True,1,0,1,0.982,24.04,27.77,RIGHT hand
+right,963776.868938708,True,1,0,1,0.982,23.56,27.52,RIGHT hand
+right,963776.935225125,True,1,0,1,0.981,23.94,27.23,RIGHT hand
+right,963777.001734208,True,1,0,1,0.981,23.86,27.31,RIGHT hand
+right,963777.06877325,True,1,0,1,0.981,24.18,27.6,RIGHT hand
+right,963777.13551,True,1,0,1,0.982,23.96,27.71,RIGHT hand
+right,963777.201704583,True,1,0,1,0.981,23.71,27.34,RIGHT hand
+right,963777.268623291,True,1,0,1,0.982,24.38,27.49,RIGHT hand
+right,963777.335458916,True,1,0,1,0.981,23.96,27.69,RIGHT hand
+right,963777.401532,True,1,0,1,0.982,23.66,27.29,RIGHT hand
+right,963777.468707791,True,1,0,1,0.981,24.36,27.57,RIGHT hand
+right,963777.535115875,True,1,0,1,0.983,23.8,27.49,RIGHT hand
+right,963777.6018895,True,1,0,1,0.983,24.19,27.42,RIGHT hand
+right,963777.669056166,True,1,0,1,0.982,24.19,27.87,RIGHT hand
+right,963777.735491833,True,1,0,1,0.983,23.36,27.76,RIGHT hand
+right,963777.801814083,True,1,0,1,0.982,23.81,27.44,RIGHT hand
+right,963777.868576541,True,1,0,1,0.982,23.96,27.75,RIGHT hand
+right,963777.935282916,True,1,0,1,0.981,23.76,27.68,RIGHT hand
+right,963778.001323083,True,1,0,1,0.981,23.53,27.26,RIGHT hand
+right,963778.068998083,True,1,0,1,0.982,24.45,28.11,RIGHT hand
+right,963778.13536075,True,1,0,1,0.982,23.54,27.89,RIGHT hand
+right,963778.201940666,True,1,0,1,0.983,23.39,27.94,RIGHT hand
+right,963778.268756958,True,1,0,1,0.982,23.69,28.03,RIGHT hand
+right,963778.335038375,True,1,0,1,0.984,23.52,27.67,RIGHT hand
+right,963778.401739541,True,1,0,1,0.982,23.78,27.71,RIGHT hand
+right,963778.468314625,True,1,0,1,0.982,23.89,27.62,RIGHT hand
+right,963778.534662125,True,1,0,1,0.981,23.96,27.46,RIGHT hand
+right,963778.600893166,True,1,0,1,0.981,23.74,27.54,RIGHT hand
+right,963778.668305083,True,1,0,1,0.981,24.94,27.74,RIGHT hand
+right,963778.734310541,True,1,0,1,0.981,23.61,27.34,RIGHT hand
+right,963778.801343541,True,1,0,1,0.981,24.78,27.41,RIGHT hand
+right,963778.86785975,True,1,0,1,0.982,24.11,27.49,RIGHT hand
+right,963778.934777458,True,1,0,1,0.982,24.58,27.63,RIGHT hand
+right,963779.001897875,True,1,0,1,0.982,24.03,28.03,RIGHT hand
+right,963779.068243,True,1,0,1,0.983,23.32,27.76,RIGHT hand
+right,963779.1346465,True,1,0,1,0.982,23.77,27.6,RIGHT hand
+right,963779.201722375,True,1,0,1,0.981,24.14,27.92,RIGHT hand
+right,963779.268051125,True,1,0,1,0.981,23.48,27.7,RIGHT hand
+right,963779.3342755,True,1,0,1,0.981,23.65,27.44,RIGHT hand
+right,963779.401756541,True,1,0,1,0.982,24.42,27.9,RIGHT hand
+right,963779.46782575,True,1,0,1,0.982,23.65,27.48,RIGHT hand
+right,963779.534310625,True,1,0,1,0.982,23.74,27.51,RIGHT hand
+right,963779.601262625,True,1,0,1,0.982,24.2,27.61,RIGHT hand
+right,963779.667627791,True,1,0,1,0.983,23.64,27.49,RIGHT hand
+right,963779.73387375,True,1,0,1,0.983,23.85,27.23,RIGHT hand
+right,963779.801089041,True,1,0,1,0.983,24.51,27.57,RIGHT hand
+right,963779.86803,True,1,0,1,0.981,24.14,27.78,RIGHT hand
+right,963779.934049041,True,1,0,1,0.982,23.52,27.39,RIGHT hand
+right,963780.000942,True,1,0,1,0.98,24.25,27.55,RIGHT hand
+right,963780.067427708,True,1,0,1,0.981,23.52,27.97,RIGHT hand
+right,963780.134792666,True,1,0,1,0.984,23.47,28.4,RIGHT hand
+right,963780.200242083,True,1,0,1,0.984,23.36,26.48,RIGHT hand
+right,963780.2712645,True,1,0,1,0.983,23.17,31.73,RIGHT hand
+right,963780.333235458,True,1,0,1,0.982,21.37,25.95,RIGHT hand
+right,963780.398145083,True,1,0,1,0.984,24.67,24.92,RIGHT hand
+right,963780.46686325,True,1,0,1,0.982,26.83,26.67,RIGHT hand
+right,963780.532126666,True,1,0,1,0.98,23.68,26.08,RIGHT hand
+right,963780.601754916,True,1,0,1,0.974,25.43,28.59,RIGHT hand
+right,963780.6679435,True,1,0,1,0.969,22.69,27.99,RIGHT hand
+right,963780.734598375,True,1,0,1,0.966,23.51,27.93,RIGHT hand
+right,963780.800238208,True,1,0,1,0.973,23.02,27.24,RIGHT hand
+right,963780.86729575,True,1,0,1,0.97,24.08,27.66,RIGHT hand
+right,963780.933332833,True,1,0,1,0.971,23.36,27.22,RIGHT hand
+right,963781.000634,True,1,0,1,0.967,24.51,27.66,RIGHT hand
+right,963781.067281583,True,1,0,1,0.965,23.75,27.99,RIGHT hand
+right,963781.133755291,True,1,0,1,0.968,23.8,27.59,RIGHT hand
+right,963781.199764625,True,1,0,1,0.979,23.43,27.44,RIGHT hand
+right,963781.267023416,True,1,0,1,0.984,24.17,27.68,RIGHT hand
+right,963781.334081791,True,1,0,1,0.986,23.62,27.92,RIGHT hand
+right,963781.40035975,True,1,0,1,0.984,23.64,27.46,RIGHT hand
+right,963781.467018875,True,1,0,1,0.986,23.86,27.46,RIGHT hand
+right,963781.534076625,True,1,0,1,0.985,23.84,27.86,RIGHT hand
+right,963781.60039775,True,1,0,1,0.986,23.34,27.65,RIGHT hand
+right,963781.66694575,True,1,0,1,0.985,23.55,27.71,RIGHT hand
+right,963781.733280583,True,1,0,1,0.986,23.79,27.37,RIGHT hand
+right,963781.800510083,True,1,0,1,0.984,24.09,27.85,RIGHT hand
+right,963781.86639275,True,1,0,1,0.986,23.51,27.23,RIGHT hand
+right,963781.933286291,True,1,0,1,0.986,23.99,27.53,RIGHT hand
+right,963782.00001775,True,1,0,1,0.985,24.17,27.68,RIGHT hand
+right,963782.0671785,True,1,0,1,0.981,24.32,27.96,RIGHT hand
+right,963782.133515666,True,1,0,1,0.978,23.71,27.62,RIGHT hand
+right,963782.200307583,True,1,0,1,0.978,24.01,27.75,RIGHT hand
+right,963782.266845666,True,1,0,1,0.969,23.53,27.88,RIGHT hand
+right,963782.333280458,True,1,0,1,0.982,23.82,27.54,RIGHT hand
+right,963782.399721583,True,1,0,1,0.986,23.8,27.46,RIGHT hand
+right,963782.466990833,True,1,0,1,0.983,24.03,28.11,RIGHT hand
+right,963782.532710208,True,1,0,1,0.982,23.46,27.12,RIGHT hand
+right,963782.599810125,True,1,0,1,0.982,24.29,27.62,RIGHT hand
+right,963782.66611,True,1,0,1,0.979,23.82,27.3,RIGHT hand
+right,963782.733375416,True,1,0,1,0.983,24.46,27.62,RIGHT hand
+right,963782.799693708,True,1,0,1,0.984,23.4,27.63,RIGHT hand
+right,963782.866198666,True,1,0,1,0.985,23.74,27.66,RIGHT hand
+right,963782.932651916,True,1,0,1,0.986,23.88,27.34,RIGHT hand
+right,963783.00003925,True,1,0,1,0.984,24.43,27.89,RIGHT hand
+right,963783.065800125,True,1,0,1,0.984,23.32,27.19,RIGHT hand
+right,963783.133062666,True,1,0,1,0.983,23.72,27.63,RIGHT hand
+right,963783.199660166,True,1,0,1,0.982,23.87,27.65,RIGHT hand
+right,963783.266119708,True,1,0,1,0.983,23.8,27.52,RIGHT hand
+right,963783.332403166,True,1,0,1,0.983,23.96,27.24,RIGHT hand
+right,963783.399768416,True,1,0,1,0.985,24.86,27.65,RIGHT hand
+right,963783.466415291,True,1,0,1,0.983,23.63,27.9,RIGHT hand
+right,963783.533082958,True,1,0,1,0.986,23.73,27.72,RIGHT hand
+right,963783.599699166,True,1,0,1,0.987,23.49,27.88,RIGHT hand
+right,963783.665917291,True,1,0,1,0.987,23.51,27.42,RIGHT hand
+right,963783.732384125,True,1,0,1,0.987,24.15,27.28,RIGHT hand
+right,963783.798976875,True,1,0,1,0.987,24.35,27.23,RIGHT hand
+right,963783.865643875,True,1,0,1,0.987,24.11,27.39,RIGHT hand
+right,963783.932349375,True,1,0,1,0.987,24.26,27.21,RIGHT hand
+right,963783.999285166,True,1,0,1,0.986,24.26,27.52,RIGHT hand
+right,963784.066608958,True,1,0,1,0.986,24.87,27.48,RIGHT hand
+right,963784.132750125,True,1,0,1,0.985,23.25,27.6,RIGHT hand
+right,963784.199186416,True,1,0,1,0.983,23.55,27.68,RIGHT hand
+right,963784.2662375,True,1,0,1,0.969,24.17,27.77,RIGHT hand
+right,963784.332010541,True,1,0,1,0.963,23.52,27.11,RIGHT hand
+right,963784.399296666,True,1,0,1,0.978,24.36,27.75,RIGHT hand
+right,963784.465871958,True,1,0,1,0.976,23.77,27.63,RIGHT hand
+right,963784.532582083,True,1,0,1,0.985,24.1,27.77,RIGHT hand
+right,963784.5986545,True,1,0,1,0.989,23.79,27.19,RIGHT hand
+right,963784.665880958,True,1,0,1,0.988,24.49,27.81,RIGHT hand
+right,963784.73224225,True,1,0,1,0.989,23.68,27.61,RIGHT hand
+right,963784.798623458,True,1,0,1,0.99,23.9,27.27,RIGHT hand
+right,963784.865548166,True,1,0,1,0.99,24.18,27.4,RIGHT hand
+right,963784.932186166,True,1,0,1,0.989,23.85,27.55,RIGHT hand
+right,963784.998510041,True,1,0,1,0.99,23.78,27.3,RIGHT hand
+right,963785.065918166,True,1,0,1,0.975,24.6,27.9,RIGHT hand
+right,963785.132262666,True,1,0,1,0.98,23.79,27.51,RIGHT hand
+right,963785.198733791,True,1,0,1,0.98,23.86,27.62,RIGHT hand
+right,963785.265057,True,1,0,1,0.985,23.8,27.35,RIGHT hand
+right,963785.332174333,True,1,0,1,0.987,24.33,27.72,RIGHT hand
+right,963785.398193666,True,1,0,1,0.987,23.8,27.16,RIGHT hand
+right,963785.465453583,True,1,0,1,0.986,24.79,27.63,RIGHT hand
+right,963785.531993125,True,1,0,1,0.985,23.91,27.52,RIGHT hand
+right,963785.59856175,True,1,0,1,0.985,24.15,27.39,RIGHT hand
+right,963785.665566375,True,1,0,1,0.986,24.11,27.86,RIGHT hand
+right,963785.731391041,True,1,0,1,0.986,23.52,27.2,RIGHT hand
+right,963785.798791625,True,1,0,1,0.986,24.59,27.74,RIGHT hand
+right,963785.8651005,True,1,0,1,0.985,23.57,27.63,RIGHT hand
+right,963785.931958958,True,1,0,1,0.984,24.12,27.8,RIGHT hand
+right,963785.998829958,True,1,0,1,0.983,23.74,27.97,RIGHT hand
+right,963786.065961458,True,1,0,1,0.979,23.56,28.35,RIGHT hand
+right,963786.132049291,True,1,0,1,0.98,22.88,27.79,RIGHT hand
+right,963786.198010916,True,1,0,1,0.982,23.73,27.23,RIGHT hand
+right,963786.265384958,True,1,0,1,0.985,24.36,27.9,RIGHT hand
+right,963786.331594333,True,1,0,1,0.985,23.52,27.58,RIGHT hand
+left,963797.790360333,False,1,1,0,,5.2,24.51,only LEFT hand (ignored)
+left,963797.85919575,False,1,1,0,,28.1,26.48,only LEFT hand (ignored)
+left,963797.926237875,False,1,1,0,,24.87,26.96,only LEFT hand (ignored)
+left,963797.993346041,False,1,1,0,,24.54,27.4,only LEFT hand (ignored)
+left,963798.060003208,False,1,1,0,,24.22,27.36,only LEFT hand (ignored)
+left,963798.127031333,False,1,1,0,,24.05,27.75,only LEFT hand (ignored)
+left,963798.193440666,False,1,1,0,,23.65,27.53,only LEFT hand (ignored)
+left,963798.259562,False,1,1,0,,23.89,27.25,only LEFT hand (ignored)
+left,963798.326757958,False,1,1,0,,24.32,27.62,only LEFT hand (ignored)
+left,963798.393270291,False,1,1,0,,23.93,27.59,only LEFT hand (ignored)
+left,963798.459953416,False,1,1,0,,24.01,27.53,only LEFT hand (ignored)
+left,963798.526264416,False,1,1,0,,23.77,27.34,only LEFT hand (ignored)
+left,963798.593333541,False,1,1,0,,24.41,27.55,only LEFT hand (ignored)
+left,963798.659242583,False,1,1,0,,23.81,26.99,only LEFT hand (ignored)
+left,963798.726544541,False,1,1,0,,24.63,27.73,only LEFT hand (ignored)
+left,963798.792883416,False,1,1,0,,23.76,27.38,only LEFT hand (ignored)
+left,963798.859671416,False,1,1,0,,24.1,27.52,only LEFT hand (ignored)
+left,963798.926096375,False,1,1,0,,23.99,27.39,only LEFT hand (ignored)
+left,963798.993374166,False,1,1,0,,24.43,27.86,only LEFT hand (ignored)
+left,963799.059950375,False,1,1,0,,23.81,27.68,only LEFT hand (ignored)
+left,963799.1266185,False,1,1,0,,23.63,27.78,only LEFT hand (ignored)
+left,963799.1931365,False,1,1,0,,23.52,27.74,only LEFT hand (ignored)
+left,963799.259367041,False,1,1,0,,23.58,27.61,only LEFT hand (ignored)
+left,963799.326516875,False,1,1,0,,24.31,27.9,only LEFT hand (ignored)
+left,963799.392799583,False,1,1,0,,23.94,27.44,only LEFT hand (ignored)
+left,963799.459429041,False,1,1,0,,24.09,27.47,only LEFT hand (ignored)
+left,963799.5262265,False,1,1,0,,24.07,27.79,only LEFT hand (ignored)
+left,963799.592274875,False,1,1,0,,23.8,27.21,only LEFT hand (ignored)
+left,963799.659695583,False,1,1,0,,24.49,27.88,only LEFT hand (ignored)
+left,963799.726157333,False,1,1,0,,23.87,27.69,only LEFT hand (ignored)
+left,963799.792928791,False,1,1,0,,23.72,27.8,only LEFT hand (ignored)
+left,963799.859550208,False,1,1,0,,23.73,27.68,only LEFT hand (ignored)
+left,963799.92588975,False,1,1,0,,23.78,27.62,only LEFT hand (ignored)
+left,963799.992570333,False,1,1,0,,23.69,27.68,only LEFT hand (ignored)
+left,963800.0592245,False,1,1,0,,24.02,27.59,only LEFT hand (ignored)
+left,963800.126485041,False,1,1,0,,24.06,28.07,only LEFT hand (ignored)
+left,963800.192690958,False,1,1,0,,23.34,27.69,only LEFT hand (ignored)
+left,963800.261355208,False,1,1,0,,23.67,29.72,only LEFT hand (ignored)
+left,963800.324627041,False,1,1,0,,21.68,26.47,only LEFT hand (ignored)
+left,963800.39192,False,1,1,0,,24.86,27.12,only LEFT hand (ignored)
+left,963800.456734625,False,1,1,0,,24.45,25.29,only LEFT hand (ignored)
+left,963800.524424916,False,1,1,0,,26.24,26.42,only LEFT hand (ignored)
+left,963800.592007125,False,1,1,0,,25.15,27.34,only LEFT hand (ignored)
+left,963800.659182208,False,1,1,0,,24.56,27.63,only LEFT hand (ignored)
+left,963800.725744291,False,1,1,0,,23.85,27.69,only LEFT hand (ignored)
+left,963800.792084916,False,1,1,0,,23.66,27.43,only LEFT hand (ignored)
+left,963800.858695916,False,1,1,0,,24.02,27.38,only LEFT hand (ignored)
+left,963800.92565625,False,1,1,0,,24.35,27.75,only LEFT hand (ignored)
+left,963800.992067041,False,1,1,0,,23.75,27.57,only LEFT hand (ignored)
+left,963801.058442791,False,1,1,0,,23.68,27.39,only LEFT hand (ignored)
+left,963801.125330125,False,1,1,0,,24.42,27.4,only LEFT hand (ignored)
+left,963801.192410833,False,1,1,0,,24.28,27.89,only LEFT hand (ignored)
+left,963801.258889125,False,1,1,0,,24.02,27.56,only LEFT hand (ignored)
+left,963801.325056791,False,1,1,0,,23.6,27.26,only LEFT hand (ignored)
+left,963801.39176575,False,1,1,0,,24.28,27.29,only LEFT hand (ignored)
+left,963801.458833083,False,1,1,0,,24.15,27.66,only LEFT hand (ignored)
+left,963801.525739958,False,1,1,0,,23.76,27.81,only LEFT hand (ignored)
+left,963801.591756583,False,1,1,0,,23.5,27.47,only LEFT hand (ignored)
+left,963801.65844975,False,1,1,0,,24.34,27.37,only LEFT hand (ignored)
+left,963801.7248875,False,1,1,0,,23.52,27.42,only LEFT hand (ignored)
+left,963801.793197166,False,1,1,0,,24.39,28.72,only LEFT hand (ignored)
+left,963801.858419541,False,1,1,0,,22.12,27.45,only LEFT hand (ignored)
+left,963801.92544425,False,1,1,0,,24.26,27.93,only LEFT hand (ignored)
+left,963801.991904375,False,1,1,0,,23.77,27.54,only LEFT hand (ignored)
+left,963802.058242916,False,1,1,0,,23.46,27.27,only LEFT hand (ignored)
+left,963802.125054125,False,1,1,0,,24.24,27.46,only LEFT hand (ignored)
+left,963802.191746125,False,1,1,0,,23.93,27.8,only LEFT hand (ignored)
+left,963802.25862175,False,1,1,0,,24.21,27.65,only LEFT hand (ignored)
+left,963802.324635583,False,1,1,0,,23.56,27.22,only LEFT hand (ignored)
+left,963802.391195291,False,1,1,0,,24.08,27.32,only LEFT hand (ignored)
+left,963802.457865541,False,1,1,0,,24.2,27.27,only LEFT hand (ignored)
+left,963802.524648375,False,1,1,0,,24.45,27.41,only LEFT hand (ignored)
+left,963802.59205025,False,1,1,0,,24.3,27.9,only LEFT hand (ignored)
+left,963802.657867625,False,1,1,0,,23.25,27.42,only LEFT hand (ignored)
+left,963802.724650208,False,1,1,0,,24.21,27.43,only LEFT hand (ignored)
+left,963802.791466833,False,1,1,0,,23.78,27.58,only LEFT hand (ignored)
+left,963802.858101125,False,1,1,0,,23.69,27.67,only LEFT hand (ignored)
+left,963802.92441075,False,1,1,0,,23.89,27.33,only LEFT hand (ignored)
+left,963802.99158675,False,1,1,0,,24.29,27.71,only LEFT hand (ignored)
+left,963803.058243916,False,1,1,0,,23.6,27.83,only LEFT hand (ignored)
+left,963803.124868125,False,1,1,0,,23.74,27.73,only LEFT hand (ignored)
+left,963803.191222416,False,1,1,0,,23.97,27.5,only LEFT hand (ignored)
+left,963803.257822625,False,1,1,0,,23.95,27.48,only LEFT hand (ignored)
+left,963803.324379375,False,1,1,0,,23.66,27.65,only LEFT hand (ignored)
+left,963803.391497708,False,1,1,0,,24.09,27.81,only LEFT hand (ignored)
+left,963803.4578195,False,1,1,0,,23.7,27.51,only LEFT hand (ignored)
+left,963803.524633166,False,1,1,0,,24.28,27.62,only LEFT hand (ignored)
+left,963803.590946958,False,1,1,0,,23.68,27.44,only LEFT hand (ignored)
+left,963803.657932958,False,1,1,0,,24.25,27.58,only LEFT hand (ignored)
+left,963803.724379208,False,1,1,0,,23.93,27.4,only LEFT hand (ignored)
+left,963803.790926083,False,1,1,0,,24.14,27.55,only LEFT hand (ignored)
+left,963803.857568666,False,1,1,0,,23.88,27.54,only LEFT hand (ignored)
+left,963803.924784166,False,1,1,0,,24.6,27.83,only LEFT hand (ignored)
+left,963803.991151375,False,1,1,0,,22.69,27.72,only LEFT hand (ignored)
+left,963804.057716666,False,1,1,0,,23.93,27.74,only LEFT hand (ignored)
+left,963804.124578416,False,1,1,0,,23.87,27.79,only LEFT hand (ignored)
+left,963804.190324875,False,1,1,0,,23.36,27.27,only LEFT hand (ignored)
+left,963804.2576365,False,1,1,0,,24.46,27.62,only LEFT hand (ignored)
+left,963804.324277625,False,1,1,0,,23.72,27.89,only LEFT hand (ignored)
+left,963804.390667458,False,1,1,0,,23.76,27.64,only LEFT hand (ignored)
+left,963804.457759708,False,1,1,0,,24.48,27.75,only LEFT hand (ignored)
+left,963804.5239265,False,1,1,0,,23.87,27.46,only LEFT hand (ignored)
+left,963804.590466208,False,1,1,0,,23.99,27.37,only LEFT hand (ignored)
+left,963804.657763916,False,1,1,0,,24.12,27.77,only LEFT hand (ignored)
+left,963804.723926083,False,1,1,0,,23.3,27.57,only LEFT hand (ignored)
+left,963804.790695625,False,1,1,0,,23.96,27.57,only LEFT hand (ignored)
+left,963804.8574615,False,1,1,0,,23.99,27.61,only LEFT hand (ignored)
+left,963804.924035791,False,1,1,0,,23.72,27.63,only LEFT hand (ignored)
+left,963804.990475083,False,1,1,0,,24.03,27.36,only LEFT hand (ignored)
+left,963805.057021458,False,1,1,0,,24.22,27.3,only LEFT hand (ignored)
+left,963805.123252291,False,1,1,0,,24.14,27.01,only LEFT hand (ignored)
+left,963805.190021375,False,1,1,0,,24.47,27.16,only LEFT hand (ignored)
+left,963805.25689875,False,1,1,0,,24.27,27.4,only LEFT hand (ignored)
+left,963805.323558916,False,1,1,0,,24.03,27.45,only LEFT hand (ignored)
+left,963805.390570041,False,1,1,0,,24.29,27.76,only LEFT hand (ignored)
+left,963805.457425875,False,1,1,0,,24.1,27.94,only LEFT hand (ignored)
+left,963805.523259958,False,1,1,0,,23.57,27.3,only LEFT hand (ignored)
+left,963805.590836708,False,1,1,0,,24.55,27.93,only LEFT hand (ignored)
+left,963805.657232125,False,1,1,0,,23.68,27.71,only LEFT hand (ignored)
+left,963805.72389475,False,1,1,0,,23.56,27.8,only LEFT hand (ignored)
+left,963805.790490708,False,1,1,0,,23.71,27.78,only LEFT hand (ignored)
+left,963805.857121958,False,1,1,0,,24.02,27.67,only LEFT hand (ignored)
+left,963805.923354541,False,1,1,0,,23.62,27.47,only LEFT hand (ignored)
+left,963805.990098958,False,1,1,0,,23.85,27.47,only LEFT hand (ignored)
+left,963806.056505833,False,1,1,0,,23.83,27.43,only LEFT hand (ignored)
+left,963806.123082625,False,1,1,0,,24.22,27.36,only LEFT hand (ignored)
+left,963806.1896805,False,1,1,0,,24.52,27.38,only LEFT hand (ignored)
+left,963806.257204791,False,1,1,0,,24.67,27.92,only LEFT hand (ignored)
+left,963806.323113791,False,1,1,0,,23.44,27.44,only LEFT hand (ignored)
+left,963806.390267625,False,1,1,0,,24.49,27.88,only LEFT hand (ignored)
+left,963806.455954916,False,1,1,0,,23.13,27.81,only LEFT hand (ignored)
+left,963806.523636958,False,1,1,0,,24.37,27.94,only LEFT hand (ignored)
+left,963806.59037975,False,1,1,0,,23.72,28.03,only LEFT hand (ignored)
+left,963806.656576208,False,1,1,0,,23.43,27.75,only LEFT hand (ignored)
+left,963806.723401625,False,1,1,0,,24.22,27.77,only LEFT hand (ignored)
+left,963806.78960175,False,1,1,0,,23.6,27.34,only LEFT hand (ignored)
+left,963806.856320708,False,1,1,0,,23.88,27.62,only LEFT hand (ignored)
+left,963806.923194583,False,1,1,0,,24.2,27.56,only LEFT hand (ignored)
+left,963806.990167291,False,1,1,0,,24.22,27.9,only LEFT hand (ignored)
+left,963807.056438291,False,1,1,0,,23.51,27.66,only LEFT hand (ignored)
+left,963807.123158166,False,1,1,0,,24.03,27.62,only LEFT hand (ignored)
+left,963807.189972958,False,1,1,0,,23.99,27.8,only LEFT hand (ignored)
+left,963807.256057375,False,1,1,0,,23.87,27.21,only LEFT hand (ignored)
+left,963807.323339458,False,1,1,0,,24.17,27.89,only LEFT hand (ignored)
+left,963807.389567958,False,1,1,0,,23.67,27.41,only LEFT hand (ignored)
+left,963807.4562065,False,1,1,0,,24.45,27.43,only LEFT hand (ignored)
+left,963807.522806125,False,1,1,0,,24.17,27.49,only LEFT hand (ignored)
+left,963807.589416208,False,1,1,0,,24.01,27.57,only LEFT hand (ignored)
+left,963807.655660958,False,1,1,0,,24.13,27.17,only LEFT hand (ignored)
+left,963807.722773375,False,1,1,0,,24.54,27.66,only LEFT hand (ignored)
+left,963807.789794583,False,1,1,0,,24.17,27.87,only LEFT hand (ignored)
+none,963815.906183625,False,0,0,0,,19.62,14.37,no hand
+none,963815.939057208,False,0,0,0,,3.9,13.94,no hand
+none,963815.97253075,False,0,0,0,,4.59,13.95,no hand
+none,963816.005754333,False,0,0,0,,4.33,13.91,no hand
+none,963816.039157708,False,0,0,0,,4.45,14.1,no hand
+none,963816.072282541,False,0,0,0,,3.95,14.01,no hand
+none,963816.105781083,False,0,0,0,,4.93,14.02,no hand
+none,963816.139078625,False,0,0,0,,4.39,14.0,no hand
+none,963816.172037541,False,0,0,0,,4.33,13.8,no hand
+none,963816.205725583,False,0,0,0,,4.88,14.02,no hand
+none,963816.238937333,False,0,0,0,,4.54,14.04,no hand
+none,963816.272727833,False,0,0,0,,4.72,14.27,no hand
+none,963816.305826333,False,0,0,0,,4.31,13.97,no hand
+none,963816.339175833,False,0,0,0,,4.69,13.99,no hand
+none,963816.372120541,False,0,0,0,,4.22,13.79,no hand
+none,963816.405726291,False,0,0,0,,4.81,13.98,no hand
+none,963816.437922791,False,0,0,0,,3.74,13.78,no hand
+none,963816.472178541,False,0,0,0,,5.87,13.84,no hand
+none,963816.50587,False,0,0,0,,4.56,14.07,no hand
+none,963816.538627041,False,0,0,0,,4.1,13.65,no hand
+none,963816.5723895,False,0,0,0,,4.8,13.96,no hand
+none,963816.605648625,False,0,0,0,,4.28,14.09,no hand
+none,963816.638994833,False,0,0,0,,4.21,14.25,no hand
+none,963816.672125,False,0,0,0,,4.36,13.89,no hand
+none,963816.705264083,False,0,0,0,,4.47,13.74,no hand
+none,963816.738412125,False,0,0,0,,4.69,13.6,no hand
+none,963816.772134375,False,0,0,0,,5.09,13.92,no hand
+none,963816.805226958,False,0,0,0,,4.62,13.83,no hand
+none,963816.838545041,False,0,0,0,,4.52,13.74,no hand
+none,963816.872141666,False,0,0,0,,4.98,13.96,no hand
+none,963816.905244083,False,0,0,0,,4.4,13.91,no hand
+none,963816.938902041,False,0,0,0,,4.57,14.22,no hand
+none,963816.972514333,False,0,0,0,,4.64,14.29,no hand
+none,963817.005177125,False,0,0,0,,4.14,13.81,no hand
+none,963817.039743083,False,0,0,0,,5.9,14.49,no hand
+none,963817.071190291,False,0,0,0,,2.73,13.77,no hand
+none,963817.105214208,False,0,0,0,,4.9,13.89,no hand
+none,963817.138770166,False,0,0,0,,4.89,14.07,no hand
+none,963817.172044291,False,0,0,0,,4.37,14.03,no hand
+none,963817.205319583,False,0,0,0,,4.71,13.9,no hand
+none,963817.2386625,False,0,0,0,,4.19,14.11,no hand
+none,963817.271839875,False,0,0,0,,4.47,13.83,no hand
+none,963817.305124875,False,0,0,0,,4.91,13.82,no hand
+none,963817.338767833,False,0,0,0,,4.66,14.25,no hand
+none,963817.37163325,False,0,0,0,,4.12,13.9,no hand
+none,963817.405067,False,0,0,0,,4.49,13.85,no hand
+none,963817.438560041,False,0,0,0,,4.63,14.1,no hand
+none,963817.471897791,False,0,0,0,,4.54,13.88,no hand
+none,963817.506675833,False,0,0,0,,5.56,14.42,no hand
+none,963817.538306958,False,0,0,0,,2.97,13.86,no hand
+none,963817.571847791,False,0,0,0,,4.61,14.09,no hand
+none,963817.605142041,False,0,0,0,,4.16,14.02,no hand
+none,963817.638771666,False,0,0,0,,4.43,14.33,no hand
+none,963817.671623,False,0,0,0,,4.15,13.86,no hand
+none,963817.705006708,False,0,0,0,,4.54,13.95,no hand
+none,963817.738145125,False,0,0,0,,4.29,13.85,no hand
+none,963817.771882416,False,0,0,0,,4.8,13.97,no hand
+none,963817.80478,False,0,0,0,,4.24,13.8,no hand
+none,963817.838198833,False,0,0,0,,4.5,13.81,no hand
+none,963817.87170425,False,0,0,0,,4.52,13.96,no hand
+none,963817.905231875,False,0,0,0,,4.66,14.14,no hand
+none,963817.937975375,False,0,0,0,,4.01,13.74,no hand
+none,963817.9714285,False,0,0,0,,4.63,13.8,no hand
+none,963818.005161166,False,0,0,0,,4.61,14.22,no hand
+none,963818.038464791,False,0,0,0,,4.21,14.09,no hand
+none,963818.071811958,False,0,0,0,,4.68,14.13,no hand
+none,963818.104994458,False,0,0,0,,4.42,13.96,no hand
+none,963818.13811,False,0,0,0,,4.17,13.87,no hand
+none,963818.171415666,False,0,0,0,,4.47,13.87,no hand
+none,963818.20461525,False,0,0,0,,4.33,13.85,no hand
+none,963818.238417333,False,0,0,0,,4.77,14.12,no hand
+none,963818.271485875,False,0,0,0,,4.44,13.93,no hand
+none,963818.304947875,False,0,0,0,,4.21,14.13,no hand
+none,963818.337762875,False,0,0,0,,4.01,13.79,no hand
+none,963818.371519458,False,0,0,0,,4.91,14.0,no hand
+none,963818.404655666,False,0,0,0,,4.3,13.87,no hand
+none,963818.438230291,False,0,0,0,,4.7,13.9,no hand
+none,963818.470892333,False,0,0,0,,3.86,13.58,no hand
+none,963818.504286833,False,0,0,0,,5.08,13.67,no hand
+none,963818.538132791,False,0,0,0,,4.6,14.17,no hand
+none,963818.571369666,False,0,0,0,,4.53,13.88,no hand
+none,963818.604910416,False,0,0,0,,4.51,14.1,no hand
+none,963818.638051041,False,0,0,0,,4.34,14.05,no hand
+none,963818.671139416,False,0,0,0,,4.37,13.84,no hand
+none,963818.70436175,False,0,0,0,,4.79,13.76,no hand
+none,963818.737468833,False,0,0,0,,4.27,14.25,no hand
+none,963818.771384291,False,0,0,0,,5.32,13.97,no hand
+none,963818.804353875,False,0,0,0,,4.22,13.8,no hand
+none,963818.837741208,False,0,0,0,,4.56,13.93,no hand
+none,963818.871238291,False,0,0,0,,4.86,14.05,no hand
+none,963818.904647,False,0,0,0,,4.74,14.14,no hand
+none,963818.937828,False,0,0,0,,4.03,14.08,no hand
+none,963818.971253708,False,0,0,0,,4.38,14.13,no hand
+none,963819.004518125,False,0,0,0,,4.5,13.95,no hand
+none,963819.037683333,False,0,0,0,,4.31,13.92,no hand
+none,963819.070837208,False,0,0,0,,4.46,13.76,no hand
+none,963819.104751541,False,0,0,0,,4.89,14.13,no hand
+none,963819.137512958,False,0,0,0,,4.38,13.74,no hand
+none,963819.171215,False,0,0,0,,4.99,14.15,no hand
+none,963819.205073958,False,0,0,0,,4.52,14.53,no hand
+none,963819.237482208,False,0,0,0,,3.78,13.7,no hand
+none,963819.270850625,False,0,0,0,,4.59,13.83,no hand
+none,963819.304505083,False,0,0,0,,4.99,14.08,no hand
+none,963819.337755625,False,0,0,0,,4.47,14.11,no hand
+none,963819.3712585,False,0,0,0,,4.17,14.35,no hand
+none,963819.404505083,False,0,0,0,,4.06,14.17,no hand
+none,963819.437816208,False,0,0,0,,4.24,14.06,no hand
+none,963819.470673416,False,0,0,0,,4.28,13.86,no hand
+none,963819.504040708,False,0,0,0,,4.9,13.63,no hand
+none,963819.537828,False,0,0,0,,4.74,14.09,no hand
+none,963819.571016208,False,0,0,0,,4.24,13.98,no hand
+none,963819.604535208,False,0,0,0,,4.34,14.24,no hand
+none,963819.637530875,False,0,0,0,,4.27,13.93,no hand
+none,963819.671098041,False,0,0,0,,4.63,14.11,no hand
+none,963819.704629333,False,0,0,0,,4.55,14.24,no hand
+none,963819.737277708,False,0,0,0,,4.27,14.04,no hand
+none,963819.770810291,False,0,0,0,,4.62,13.98,no hand
+none,963819.804060916,False,0,0,0,,4.35,13.87,no hand
+none,963819.837593,False,0,0,0,,4.81,13.96,no hand
+none,963819.871019708,False,0,0,0,,4.49,14.08,no hand
+none,963819.9040745,False,0,0,0,,4.35,13.86,no hand
+none,963819.937303875,False,0,0,0,,4.29,13.83,no hand
+none,963819.970694458,False,0,0,0,,4.73,13.76,no hand
+none,963820.00379525,False,0,0,0,,4.56,13.72,no hand
+none,963820.037225541,False,0,0,0,,4.75,13.95,no hand
+none,963820.070950083,False,0,0,0,,4.69,14.04,no hand
+none,963820.104187125,False,0,0,0,,4.31,14.01,no hand
+none,963820.13729775,False,0,0,0,,4.13,13.92,no hand
+none,963820.170641041,False,0,0,0,,4.7,13.84,no hand
+none,963820.203935,False,0,0,0,,4.58,13.98,no hand
+none,963820.237403791,False,0,0,0,,4.7,13.92,no hand
+none,963820.2702725,False,0,0,0,,4.4,13.73,no hand
+none,963820.304151291,False,0,0,0,,4.88,13.99,no hand
+none,963820.337350666,False,0,0,0,,4.28,14.04,no hand
+none,963820.37049275,False,0,0,0,,4.33,13.99,no hand
+none,963820.403891,False,0,0,0,,4.53,13.94,no hand
+none,963820.437605791,False,0,0,0,,4.69,14.24,no hand
+none,963820.470197541,False,0,0,0,,4.08,13.69,no hand
+none,963820.503705208,False,0,0,0,,5.06,13.81,no hand
+none,963820.537011083,False,0,0,0,,4.87,13.74,no hand
+none,963820.5699885,False,0,0,0,,4.39,14.11,no hand
+none,963820.604116541,False,0,0,0,,5.15,14.24,no hand
+none,963820.637166083,False,0,0,0,,4.3,14.05,no hand
+none,963820.670379416,False,0,0,0,,4.48,13.97,no hand
+none,963820.704077458,False,0,0,0,,4.89,14.14,no hand
+none,963820.737400791,False,0,0,0,,4.63,14.26,no hand
+none,963820.770736208,False,0,0,0,,4.33,14.19,no hand
+none,963820.803569875,False,0,0,0,,4.02,13.84,no hand
+none,963820.837306125,False,0,0,0,,4.88,14.12,no hand
+none,963820.870722333,False,0,0,0,,4.48,14.19,no hand
+none,963820.9038895,False,0,0,0,,4.13,14.02,no hand
+none,963820.936743583,False,0,0,0,,4.02,13.78,no hand
+none,963820.970232416,False,0,0,0,,4.88,13.74,no hand
+none,963821.003301541,False,0,0,0,,4.47,13.66,no hand
+none,963821.036704291,False,0,0,0,,4.85,13.73,no hand
+none,963821.070353625,False,0,0,0,,4.79,13.97,no hand
+none,963821.103817916,False,0,0,0,,4.72,14.08,no hand
+none,963821.136929416,False,0,0,0,,4.34,13.85,no hand
+none,963821.170764625,False,0,0,0,,4.53,14.33,no hand
+none,963821.203163416,False,0,0,0,,3.74,13.75,no hand
+none,963821.236902083,False,0,0,0,,5.02,13.92,no hand
+none,963821.269968,False,0,0,0,,4.42,13.74,no hand
+none,963821.303679166,False,0,0,0,,4.73,14.02,no hand
+none,963821.336551208,False,0,0,0,,4.16,13.77,no hand
+none,963821.370178083,False,0,0,0,,4.77,14.01,no hand
+none,963821.403541333,False,0,0,0,,4.69,14.0,no hand
+none,963821.437114083,False,0,0,0,,4.65,14.13,no hand
+none,963821.469928416,False,0,0,0,,4.12,13.74,no hand
+none,963821.503650916,False,0,0,0,,4.92,14.07,no hand
+none,963821.53650175,False,0,0,0,,4.26,13.71,no hand
+none,963821.570166458,False,0,0,0,,4.93,13.92,no hand
+none,963821.603590375,False,0,0,0,,4.53,14.01,no hand
+none,963821.636707958,False,0,0,0,,4.51,13.85,no hand
+none,963821.669963166,False,0,0,0,,4.23,13.89,no hand
+none,963821.703322916,False,0,0,0,,4.6,13.82,no hand
+none,963821.736280583,False,0,0,0,,4.2,13.73,no hand
+none,963821.769854625,False,0,0,0,,5.0,13.98,no hand
+none,963821.803312833,False,0,0,0,,4.53,13.93,no hand
+none,963821.836325666,False,0,0,0,,4.43,13.69,no hand
+none,963821.870295333,False,0,0,0,,4.83,14.21,no hand
+none,963821.903538208,False,0,0,0,,4.34,14.1,no hand
+none,963821.93700975,False,0,0,0,,4.44,14.21,no hand
+none,963821.969819208,False,0,0,0,,4.25,13.75,no hand
+none,963822.003279083,False,0,0,0,,4.83,13.97,no hand
+none,963822.036642583,False,0,0,0,,4.38,13.9,no hand
+none,963822.069445208,False,0,0,0,,4.26,13.68,no hand
+none,963822.103185458,False,0,0,0,,4.93,14.01,no hand
+none,963822.136481375,False,0,0,0,,4.63,13.84,no hand
+none,963822.16990875,False,0,0,0,,4.41,14.05,no hand
+none,963822.20300025,False,0,0,0,,4.17,13.82,no hand
+none,963822.236515875,False,0,0,0,,4.83,13.94,no hand
+none,963822.269854083,False,0,0,0,,4.68,14.02,no hand
+none,963822.30292425,False,0,0,0,,4.43,13.86,no hand
+none,963822.336583041,False,0,0,0,,5.03,14.01,no hand
+none,963822.369623833,False,0,0,0,,4.31,13.79,no hand
+none,963822.403157125,False,0,0,0,,4.55,14.09,no hand
+none,963822.436287291,False,0,0,0,,4.7,13.82,no hand
+none,963822.470115041,False,0,0,0,,4.58,14.37,no hand
+none,963822.50300875,False,0,0,0,,4.04,13.91,no hand
+none,963822.5356935,False,0,0,0,,4.02,13.98,no hand
+none,963822.569857333,False,0,0,0,,5.11,14.09,no hand
+none,963822.602793,False,0,0,0,,4.17,13.82,no hand
+none,963822.636566333,False,0,0,0,,4.8,14.1,no hand
+none,963822.669472791,False,0,0,0,,4.18,13.91,no hand
+none,963822.703384958,False,0,0,0,,4.98,14.23,no hand
+none,963822.73634075,False,0,0,0,,3.97,14.05,no hand
+none,963822.769423458,False,0,0,0,,4.14,13.86,no hand
+none,963822.802986041,False,0,0,0,,4.71,14.01,no hand
+none,963822.836034,False,0,0,0,,4.21,13.74,no hand
+none,963822.869624208,False,0,0,0,,4.64,14.15,no hand
+none,963822.902379,False,0,0,0,,4.23,13.7,no hand
+none,963822.936427166,False,0,0,0,,5.16,14.12,no hand
+none,963822.969363875,False,0,0,0,,4.18,13.77,no hand
+none,963823.002725333,False,0,0,0,,4.64,13.84,no hand
+none,963823.035927416,False,0,0,0,,4.62,13.8,no hand
+none,963823.069509708,False,0,0,0,,4.66,14.01,no hand
+none,963823.102757791,False,0,0,0,,4.31,13.99,no hand
+none,963823.13636475,False,0,0,0,,4.84,14.04,no hand
+none,963823.16930825,False,0,0,0,,4.24,13.83,no hand
+none,963823.202899833,False,0,0,0,,4.77,14.06,no hand
+none,963823.236205833,False,0,0,0,,4.57,13.93,no hand
+none,963823.269226375,False,0,0,0,,4.57,13.81,no hand
+none,963823.30261625,False,0,0,0,,4.42,13.9,no hand
+none,963823.336043458,False,0,0,0,,4.72,13.91,no hand
+none,963823.369379,False,0,0,0,,4.4,13.92,no hand
+none,963823.402718958,False,0,0,0,,4.38,14.04,no hand
+none,963823.435828958,False,0,0,0,,4.43,13.78,no hand
+none,963823.469294291,False,0,0,0,,4.56,13.97,no hand
+none,963823.50250675,False,0,0,0,,4.85,13.82,no hand
+none,963823.536130541,False,0,0,0,,4.38,14.07,no hand
+none,963823.569339125,False,0,0,0,,4.48,14.04,no hand
+none,963823.602343791,False,0,0,0,,4.46,13.78,no hand
+none,963823.636114166,False,0,0,0,,4.89,14.05,no hand
+none,963823.669082833,False,0,0,0,,4.14,13.88,no hand
+none,963823.702536125,False,0,0,0,,4.53,14.15,no hand
+none,963823.736077333,False,0,0,0,,4.57,14.1,no hand
+none,963823.769496583,False,0,0,0,,4.54,14.14,no hand
+none,963823.802513875,False,0,0,0,,3.96,13.97,no hand
+none,963823.835636708,False,0,0,0,,4.51,13.74,no hand
+none,963823.869111083,False,0,0,0,,5.03,13.93,no hand
+none,963823.902394708,False,0,0,0,,4.87,13.91,no hand
+none,963823.935607,False,0,0,0,,4.66,13.85,no hand
+none,963823.968976333,False,0,0,0,,4.72,13.79,no hand
+none,963824.00231175,False,0,0,0,,4.89,13.87,no hand
+none,963824.035422875,False,0,0,0,,4.71,13.82,no hand
+none,963824.069124958,False,0,0,0,,4.88,14.08,no hand
+none,963824.102288458,False,0,0,0,,4.51,13.83,no hand
+none,963824.13578075,False,0,0,0,,4.74,13.91,no hand
+none,963824.169282041,False,0,0,0,,4.57,14.13,no hand
+none,963824.201925375,False,0,0,0,,3.82,13.72,no hand
+none,963824.236352208,False,0,0,0,,5.48,14.27,no hand
+none,963824.268867291,False,0,0,0,,3.54,13.84,no hand
+none,963824.3021035,False,0,0,0,,4.52,13.84,no hand
+none,963824.335477083,False,0,0,0,,4.61,13.8,no hand
+none,963824.369117416,False,0,0,0,,4.58,13.99,no hand
+none,963824.402214291,False,0,0,0,,4.29,13.87,no hand
+none,963824.435607,False,0,0,0,,4.45,14.01,no hand
+none,963824.46907625,False,0,0,0,,4.5,14.09,no hand
+none,963824.502213208,False,0,0,0,,4.22,13.96,no hand
+none,963824.535494708,False,0,0,0,,4.4,13.92,no hand
+none,963824.569029666,False,0,0,0,,4.57,14.02,no hand
+none,963824.602395666,False,0,0,0,,4.56,14.06,no hand
+none,963824.63555525,False,0,0,0,,4.36,14.04,no hand
+none,963824.66841975,False,0,0,0,,4.28,13.83,no hand
+none,963824.70252225,False,0,0,0,,5.06,14.21,no hand
+none,963824.735317625,False,0,0,0,,4.07,13.96,no hand
+none,963824.768984291,False,0,0,0,,4.78,14.04,no hand
+none,963824.802116291,False,0,0,0,,4.42,13.88,no hand
+none,963824.835265666,False,0,0,0,,4.46,13.84,no hand
+none,963824.868752916,False,0,0,0,,4.51,13.89,no hand
+none,963824.902092416,False,0,0,0,,4.77,13.82,no hand
+none,963824.935286791,False,0,0,0,,4.28,13.85,no hand
+none,963824.96980025,False,0,0,0,,4.83,15.15,no hand
+none,963825.001968,False,0,0,0,,3.42,13.88,no hand
+none,963825.03519225,False,0,0,0,,4.5,13.85,no hand
+none,963825.068528541,False,0,0,0,,5.33,13.89,no hand
+none,963825.102109375,False,0,0,0,,4.84,14.0,no hand
+none,963825.135623166,False,0,0,0,,4.78,14.1,no hand
+none,963825.168737291,False,0,0,0,,4.25,14.1,no hand
+none,963825.201531583,False,0,0,0,,4.42,13.66,no hand
+none,963825.234934291,False,0,0,0,,5.28,13.79,no hand
+none,963825.268755833,False,0,0,0,,5.17,14.03,no hand
+none,963825.301611583,False,0,0,0,,3.94,13.67,no hand
+none,963825.33507225,False,0,0,0,,4.81,13.84,no hand
+none,963825.368594875,False,0,0,0,,5.02,13.85,no hand
+none,963825.402124166,False,0,0,0,,4.42,14.11,no hand
+none,963825.435311458,False,0,0,0,,4.52,14.1,no hand
+none,963825.468264166,False,0,0,0,,4.56,13.82,no hand
+none,963825.501923541,False,0,0,0,,4.64,14.02,no hand
+none,963825.534913583,False,0,0,0,,4.61,13.69,no hand
+none,963825.568458333,False,0,0,0,,4.97,13.84,no hand
+none,963825.601817541,False,0,0,0,,4.8,13.92,no hand
+none,963825.634710333,False,0,0,0,,4.54,13.7,no hand
+none,963825.6685725,False,0,0,0,,5.06,14.04,no hand
+none,963825.701925041,False,0,0,0,,4.59,14.01,no hand
+none,963825.735378041,False,0,0,0,,4.84,14.15,no hand
+none,963825.768532583,False,0,0,0,,4.39,14.13,no hand
+none,963825.802043375,False,0,0,0,,4.5,14.22,no hand
+none,963825.835210791,False,0,0,0,,4.2,14.09,no hand
+none,963825.8683785,False,0,0,0,,4.17,14.0,no hand

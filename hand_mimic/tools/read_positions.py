@@ -3,7 +3,7 @@
 Writes nothing to the servos (no goal position, no speed, no torque change), so the
 hand cannot move.
 
-Run:  conda run --no-capture-output -n amazinghand python hand_mimic/tools/read_positions.py [--port P] [--repeat N]
+Run:  hand_mimic/run.sh hand_mimic/tools/read_positions.py [--port P] [--repeat N]
 Exit code 0 = 8/8 servos answered, 1 = some or all did not, 2 = port could not be opened.
 """
 import argparse

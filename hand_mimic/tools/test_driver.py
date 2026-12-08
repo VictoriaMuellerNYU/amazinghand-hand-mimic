@@ -1,8 +1,8 @@
 """Checkpoint 2 hardware test: the hand MOVES. Speed 3 throughout.
 
 Run (from the project folder):
-  conda run --no-capture-output -n amazinghand python hand_mimic/tools/test_driver.py            # pose sequence
-  conda run --no-capture-output -n amazinghand python hand_mimic/tools/test_driver.py --ctrlc    # Ctrl+C test
+  hand_mimic/run.sh hand_mimic/tools/test_driver.py            # pose sequence
+  hand_mimic/run.sh hand_mimic/tools/test_driver.py --ctrlc    # Ctrl+C test
 
 Sequence: open -> half (curl 0.5) -> closed -> open, then each finger alone: close, open.
 After every move it waits until the servos settle and reads back all 8 servos:

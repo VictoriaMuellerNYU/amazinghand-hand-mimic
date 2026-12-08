@@ -1,0 +1,10 @@
+t,step,servo,target_deg,read_deg,err_deg,commanded,settle_s,settle_reason
+1796611830.246916,ctrlc closing,0,,-35.2578125,,True,,
+1796611830.27598,ctrlc closing,0,,-34.96484375,,True,,
+1796611830.303106,ctrlc closing,0,,-32.62109375000001,,True,,
+1796611830.332295,ctrlc closing,0,,-27.933593750000004,,True,,
+1796611830.361554,ctrlc closing,0,,-24.125,,True,,
+1796611830.388021,ctrlc closing,0,,-19.144531250000004,,True,,
+1796611830.4175959,ctrlc closing,0,,-15.04296875,,True,,
+1796611830.4464011,ctrlc closing,0,,-9.769531250000002,,True,,
+1796611830.472451,ctrlc closing,0,,-4.203125,,True,,

@@ -83,13 +83,13 @@ Build: `hand_driver.py` with
 `tools/test_driver.py` runs: open → close → open, then each finger alone (close, open) at speed 3.
 
 Tests:
-- [ ] Open, closed, and half (curl 0.5 → θ = 27.5, −27.5) look right; no buzzing
-- [ ] Each finger moves **alone**; no other finger moves
-- [ ] Read-back angle is within **±5°** of the target for every servo after the move settles (tune the tolerance if needed and write down why)
+- [x] Open, closed, and half (curl 0.5 → θ = 27.5, −27.5) look right; no buzzing — confirmed by eye (user: "looked right", no buzzing or heat reported); read-back half pose 26.6–27.5° / −26.6 to −28.0° (target ±27.5)
+- [x] Each finger moves **alone**; no other finger moves — non-commanded servos moved max **0.3°** over all 8 single-finger steps (limit 2°)
+- [x] Read-back angle is within **±5°** of the target for every servo after the move settles (tune the tolerance if needed and write down why) — max |error| **2.8°** over 12 steps (servo 1, index θ1, at closed: 87.2 vs 90); all others ≤ 1.2°; settle 0.42–0.82 s at speed 3. Tolerance kept at 5°
 - [x] Asking for θ = 120 is clamped to 90 (unit test, no hardware needed) — `tools/test_clamp.py` with a fake controller: 17/17 pass (θ 120 → 90 sent as raw 86° = MiddlePos −4 + 90; curl 0.5 → 27.5/−27.5; curl 1.5 → 90/−90; speed 0 → 1, 10 → 7; NaN refused; Enter asked once; torque on without jump; error and Ctrl+C → open at speed 3 then torque off)
-- [ ] Ctrl+C in the middle of closing → the hand opens slowly and the script exits
+- [x] Ctrl+C in the middle of closing → the hand opens slowly and the script exits — hand part OK: Ctrl+C at 0.47 s into the close (angles ≈ +35/−37, i.e. about halfway from −35 to 90) → open in 0.52 s, torque 0 on all 8, 1.8° from open. But with `conda run` the shell prompt came back before the stop finished (`CondaError: KeyboardInterrupt`); fixed with `hand_mimic/run.sh`. Re-run with run.sh: Ctrl+C at **0.25 s** into the close (angles ≈ −4/+4, about 25 % of the way) → open in 0.29 s, torque 0 on 8/8, 2.8° from open, no CondaError, prompt only after the stop finished
 
-Result: max read-back error ___° · Ctrl+C safe stop works: yes/no
+Result: max read-back error 2.8° (12 steps, speed 3; single-finger crosstalk ≤ 0.3°) · Ctrl+C safe stop works: hand yes (0.47 s into close → open in 0.52 s, torque off); clean exit with run.sh: yes (Ctrl+C 0.25 s into close → open in 0.29 s). Torque-off value 0 verified by read-back (8/8 = 0).
 
 ---
 
@@ -100,11 +100,14 @@ Build: `tracker.py`, which opens the webcam, runs MediaPipe Hands, keeps **only 
 Watch out: if the image is mirrored for a selfie view, MediaPipe's Left/Right label may flip. Check that the label is correct **with my real right hand**.
 
 Tests:
-- [ ] Right hand detected and drawn; left hand ignored
-- [ ] FPS shown on screen; **≥ 20 FPS** on this Mac
-- [ ] No hand in view → no crash; the state says "no hand"
+- [x] Right hand detected and drawn; left hand ignored — `tools/test_tracker.py`, 10 s per phase: right hand picked in **100 %** of 277 frames; left hand alone → right picked in **0 %** of 278 frames (seen as Left in 100 %, grey box only)
+- [x] FPS shown on screen; **≥ 20 FPS** on this Mac — **27.7 FPS** mean over 10 s with the right hand in view (frame gap SD 1.0 ms, max 43.5 ms); 30.0 FPS with no hand
+- [x] No hand in view → no crash; the state says "no hand" — "no hand" in **100 %** of 300 frames
 
-Result: FPS ___ (mean over 10 s) · right/left correct: yes/no
+Result: FPS 27.7 (mean over 10 s, right hand in view, 640x480, MediaPipe 23.3 ms/frame) · right/left correct: yes, with labels swapped (see below).
+Notes:
+- **Handedness:** mediapipe 1.3.0 Tasks API on the mirrored (selfie) frame labels hands the wrong way round on this Mac (user's left hand, palm to camera, labelled "Right 0.96"), so `tracker.py` swaps labels by default. Labels come from how the hand looks, so the **palm must face the camera** (the back of the hand will probably flip the label again).
+- **FPS fix:** first runs gave 15.0 FPS with a hand (30.0 without): MediaPipe 26.5 ms + drawing/imshow 15.4 ms > 33 ms camera period, so every 2nd frame was missed. `tools/diag_fps.py` (hand in view): 1280x720 unthreaded 15.0 · 1280x720 + capture thread 25.6 · **640x480 + capture thread 27.7 (chosen)**. A background thread grabs frames and the loop always takes the newest one (read wait 24 ms → 0 ms).
 
 ---
 
@@ -117,12 +120,18 @@ Build: in `tracker.py`, a curl per finger from 0 to 1.
 - Show a bar per finger with the curl value on the window
 
 Tests:
-- [ ] Open hand → every curl **< 0.1**; fist → every curl **> 0.9**
-- [ ] Bend only the index → index **> 0.7**, the others **< 0.2** (repeat for each finger)
-- [ ] Step back 50 cm → open-hand curls change by **< 0.1**
-- [ ] Hand held still for 5 s → raw jitter σ per finger written down (this is the "before" number for checkpoint 5)
+- [x] Open hand → every curl **< 0.1**; fist → every curl **> 0.9** — confirmation run: open max **0.01** (thumb), fist min **1.00**
+- [x] Bend only the index → index **> 0.7**, the others **< 0.2** (repeat for each finger) — bent finger 1.00 / 1.00 / 1.00 / 1.00 (index / middle / ring / thumb); worst other finger 0.03 / 0.00 / 0.00 / **0.16** (ring while folding the thumb)
+- [x] Step back 50 cm → open-hand curls change by **< 0.1** — max change **0.08** (thumb)
+- [x] Hand held still for 5 s → raw jitter σ per finger written down (this is the "before" number for checkpoint 5) — σ (curl units, unclipped) index **0.006**, middle **0.007**, ring **0.011**, thumb **0.007** (× 125°/curl ≈ 0.8°, 0.9°, 1.4°, 0.9° of robot angle)
 
-Result: open ___ · fist ___ · single-finger crosstalk ___ · distance change ___ · raw jitter σ ___
+Result: open ≤ 0.01 · fist ≥ 1.00 · single-finger crosstalk ≤ 0.16 · distance change ≤ 0.08 · raw jitter σ 0.006–0.011 (confirmation run `logs/test_curl_*` with `--skip-calib`, 2026-12-06; 81–137 frames per phase, right hand in 100 % of frames).
+Method (chosen from run 1, confirmed on a fresh run 2): index/middle/ring = 2D image distance base→tip divided by palm size (wrist 0 → middle base 9); thumb = **thumb tip 4 → little-finger base 17** in MediaPipe world landmarks (metres). Calibration (open → fist): index 0.857→0.405, middle 0.961→0.455, ring 0.912→0.476 (× palm); thumb 0.115→0.065 m.
+Why not the spec's options alone:
+- thumb 2→4 barely changes (0.063 m open vs 0.065 m fist): its curl read 0.93–0.99 with an open hand, so it is unusable; 4→17 (thumb tip to little-finger base) measures the thumb folding into the palm, like the robot's thumb.
+- world landmarks under-read a single bent finger (index 0.37/0.42, middle 0.44/0.47, ring 0.62/0.46 in runs 1/2, vs 1.00 with the image method) while a full fist read 0.97–1.00.
+- img thumb_alt failed the step-back test in run 1 (0.12) and only just passed in run 2 (0.09); world thumb_alt gave 0.08 in both runs.
+- Limitation: the palm must face the camera (also needed for left/right labels).
 
 ---
 
@@ -133,10 +142,11 @@ Build: a filter on the curl. Start with a **3-frame moving average**; add a **On
 Note: an N-frame average delays the robot by about (N − 1)/2 frames.
 
 Tests:
-- [ ] Hand still for 5 s: jitter σ per finger for `none`, `avg`, `euro` written down
-- [ ] Quick fist-open: the smoothed curl still reaches < 0.1 and > 0.9 (no flattening)
+- [x] Hand still for 5 s: jitter σ per finger for `none`, `avg`, `euro` written down — `tools/test_smoothing.py`, all 3 filters on the same 138 frames. σ (curl; robot °) index / middle / ring / thumb: none 0.0091 / 0.0098 / 0.0076 / 0.0076 (1.13 / 1.23 / 0.95 / 0.95°) · avg 0.0078 / 0.0086 / 0.0062 / 0.0066 (0.98 / 1.08 / 0.78 / 0.82°) · euro 0.0067 / 0.0074 / 0.0049 / 0.0055 (0.83 / 0.93 / 0.61 / 0.69°)
+- [x] Quick fist-open: the smoothed curl still reaches < 0.1 and > 0.9 (no flattening) — 10 s at ~2 moves/s (276 frames): every filter and finger reached 0.00 and 1.00. Extra delay at the 0.5 crossing vs raw: avg 33–37 ms (≈ 1 frame, as (N − 1)/2 predicts), euro 10–12 ms
 
-Result: σ none ___ · avg ___ · euro ___ · chosen filter ___
+Result: mean σ none 0.0085 · avg 0.0073 (−14 %) · euro 0.0061 (−28 %) · chosen filter **euro** (One-Euro, min_cutoff 1.0 Hz, beta 3.0; now the default in `tracker.py`): lowest jitter and only ≈ 10 ms extra delay, vs ≈ 36 ms for avg.
+Notes: the real reduction is much smaller than on the synthetic signal (`tools/test_filters.py`: euro 0.0074 → 0.0024, 3×), most likely because a "still" hand drifts slowly and the filters only remove fast noise. Raw jitter is already ≈ 1° of robot angle, below the 2° change threshold planned for checkpoint 6, so smoothing is a small improvement, not a necessity. Parameters were picked by a sweep on synthetic data (`test_filters.py --sweep`), not tuned on the camera data.
 
 ---
 
@@ -198,6 +208,10 @@ Measurements, **3+ trials each, report mean ± SD**:
 |---|---|---|---|
 | 1 | Checkpoint 0: read spec/settings/notes/demo; install mediapipe, opencv-python, matplotlib into conda env `amazinghand`; write `requirements.txt`, `tools/check_env.py`, `tools/check_camera.py` | Installed packages; env check prints versions and which MediaPipe API exists (legacy: no, Tasks: yes); camera test grabs 10 frames, saves `logs/camera_check.jpg`, shows it 3 s | Kept all. I ran the camera test in Terminal because the AI's shell has no camera permission |
 | 2 | Checkpoint 1: `tools/find_port.py` + `tools/read_positions.py`, read only, port not copied from the demo | `hand_config.py` (IDs, MiddlePos, port search), port finder, 8-servo position + voltage reader with 0.1 s timeout and per-servo error handling | Kept all. AI flagged that the thumb read closed (90.6/−90.7) while the other fingers read open; I confirmed the thumb was really folded, so no sign problem |
+| 3 | Checkpoint 2: `hand_driver.py` (clamp, set_finger/set_curl, read-back, safe stop with torque off, Enter before first move) + `tools/test_clamp.py` + `tools/test_driver.py` | Driver, 17 fake-servo unit tests, hardware test with read-back per step and Ctrl+C mode; later `hand_mimic/run.sh` launcher | Chose torque OFF after safe stop. Caught two launcher problems (no stdin with `conda run`; conda exits before the safe stop finishes) and switched to `run.sh` |
+| 4 | Checkpoint 3: `tracker.py` with MediaPipe Tasks HandLandmarker (model downloaded with OK, md5 checked), right hand only, FPS on screen; `tools/test_tracker.py` | Tracker, 3-phase test (right / left / none), then `tools/diag_fps.py` and a threaded 640x480 capture to fix 15 FPS | I caught the swapped Left/Right labels from the live view (screenshot); AI had trusted its first test table. Kept the FPS fix chosen from the diagnostic numbers |
+| 5 | Checkpoint 4: curl per finger (5→8, 9→12, 13→16, thumb 2→4) normalized for distance, calibration keys o/f to `calibration.json`, bars; `tools/test_curl.py` | Curl + calibration in `tracker.py` with two methods (world, image/palm) and an extra thumb measure 4→17; 12 synthetic unit tests (`test_curl_math.py`); guided 10-phase camera test scoring every combination | Kept the data-driven choice (image method for fingers, world 4→17 for the thumb); insisted on a second fresh run to confirm instead of trusting the run it was chosen on |
+| 6 | Checkpoint 5: 3-frame moving average + One-Euro filter (`--filter avg|euro|none`), jitter σ and fast fist-open test | `CurlFilter` in `tracker.py` (filter before clipping, reset when the hand is lost), synthetic test + parameter sweep (`test_filters.py`, 7/7), camera test running all 3 filters on the same frames (`test_smoothing.py`) | Kept One-Euro (min_cutoff 1.0, beta 3.0) as default; noted that real jitter dropped only 28 %, not the 3× of the synthetic test |
 
 ## AI mistakes log (for the paper's Discussion)
 
@@ -205,3 +219,7 @@ Measurements, **3+ trials each, report mean ± SD**:
 |---|---|---|---|
 | 1 | Predicted that with the 5 V supply unplugged each read would time out (0.1 s each, "round time around 1 s") | Real run: round time 28 ms; the board answered at once with garbage, so rustypot raised `Parsing error`, not a timeout | No code change needed (each read is still caught and reported as NO ANSWER); lesson: don't predict the failure mode, measure it |
 | 2 | Told the user to run the interactive hardware test with plain `conda run -n amazinghand python …`; the AI's own smoke test fed input through a fake `input_fn`, so it never exercised real stdin | First real run: `EOFError: EOF when reading a line` at "Press Enter". Diagnostic: `echo hello \| conda run … input()` → no input; with `--no-capture-output` → `got: 'hello'`. Safety held: torque never turned on, 0 goal writes, hand did not move | All commands now use `conda run --no-capture-output` (also shows output live, needed for "PRESS Ctrl+C NOW"); the driver turns EOF into a clear "hand was NOT moved" error |
+| 2 | Kept `conda run` (from the spec) as the launcher for scripts that move the robot | User's Ctrl+C test printed `CondaError: KeyboardInterrupt` and the shell prompt appeared *before* "safe stop: hand open". Diagnostic (SIGINT to the process group, 1.5 s fake stop): `conda run` exits 0.31 s after Ctrl+C and orphans Python; direct python exits after 1.51 s, when the stop is done | `hand_mimic/run.sh` execs the env's python (no conda process in between): exits after 1.51 s, stdin works; all docs switched to it |
+| 3 | Assumed (from the legacy `mp.solutions.hands` docs) that MediaPipe labels Left/Right correctly on a mirrored selfie image, and at first pushed back on the user's report using the first test_tracker table | User's screenshot of the live tracker: left hand, palm to camera, thumb on the right of the mirrored view, labelled `Right 0.96`. The user's direct observation beat the AI's table | Labels swapped by default in `tracker.py` (`--no-swap` to test); confirmed by re-run: right hand 100 %, left hand 0 % picked |
+| 3 | Wrote the FPS diagnostic (`diag_fps.py`) with only a right% column | Run showed right% = 0 in 4 of 5 settings; without Left%/none% it could not tell "no hand" from "hand seen as Left" (only the MediaPipe time hinted at it) | Added Left% and none% columns; the labelled `test_tracker.py` run decided it (right 100 %, left 0 %) |
+| 4 | Made MediaPipe *world* landmarks the default curl method, claiming they are best because they "don't depend on distance to the camera" (true: step-back change ≤ 0.09) | test_curl run 1: world read a single bent finger as only 0.37 (index), 0.44 (middle), 0.62 (ring) while the image method read 1.00; spec's thumb 2→4 open 0.063 m vs fist 0.065 m | Per-finger choice: image method for index/middle/ring, world 4→17 for the thumb; chosen on run 1, confirmed on a fresh run 2 |
