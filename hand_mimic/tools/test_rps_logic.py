@@ -202,7 +202,8 @@ def test_state_machine():
     sim.step("paper")
     rec = sim.play_round(lambda dt: "rock")
     dt_lock = rec.t_lock - rec.t_shoot
-    check("held rock locks only at/after SHOOT + 0.35 s", rec.user == "rock" and 0.35 <= dt_lock < 0.35 + DT,
+    rc = sim.r.s.rock_confirm
+    check(f"held rock locks only at/after SHOOT + {rc} s (rock deadline)", rec.user == "rock" and rc <= dt_lock < rc + DT,
           f"(locked at SHOOT + {dt_lock * 1000:.0f} ms)")
     # paper at SHOOT locks after 3 frames, long before 0.35
     sim = Sim(RiggedStrategy())
@@ -211,11 +212,12 @@ def test_state_machine():
     dt_lock = rec.t_lock - rec.t_shoot
     check("paper at SHOOT locks after 3 stable frames", rec.user == "paper" and dt_lock < 3 * DT + 1e-9,
           f"(SHOOT + {dt_lock * 1000:.0f} ms)")
-    # rock -> scissors at SHOOT + 0.2: rock did not lock early, scissors wins
+    # rock -> scissors shortly before the rock deadline: rock did not lock early, scissors wins
     sim = Sim(RiggedStrategy())
     sim.step("paper")
-    rec = sim.play_round(throw_at("scissors", 0.2))
-    check("late change from rock to scissors (SHOOT + 0.2 s) -> scissors", rec.user == "scissors")
+    late = sim.r.s.rock_confirm - 3 * DT - 0.01
+    rec = sim.play_round(throw_at("scissors", late))
+    check(f"late change from rock to scissors (SHOOT + {late * 1000:.0f} ms) -> scissors", rec.user == "scissors")
     # 2 frames of scissors are not enough
     sim = Sim(RiggedStrategy())
     sim.step("paper")
@@ -233,9 +235,10 @@ def test_state_machine():
     sim.step("paper")
     rec = sim.play_round(throw_at("paper", 0.0))
     pumps = [(t - rec.t_countdown, a.arg) for t, a in sim.actions if a.kind == "pump"]
-    ok = [b for _, b in pumps] == [0, 1, 2] and all(0 <= dt - 0.5 * b < DT + 1e-9 for dt, b in pumps)
-    check("3 pumps, on beats 0 / 0.5 / 1.0 s; SHOOT at 1.5 s", ok and math.isclose(rec.t_shoot - rec.t_countdown, 1.5),
-          f"({[(round(dt, 3), b) for dt, b in pumps]})")
+    beat = sim.r.s.beat
+    ok = [b for _, b in pumps] == [0, 1, 2] and all(0 <= dt - beat * b < DT + 1e-9 for dt, b in pumps)
+    check(f"3 pumps on beats 0 / {beat:g} / {2 * beat:g} s; SHOOT at {3 * beat:g} s",
+          ok and math.isclose(rec.t_shoot - rec.t_countdown, 3 * beat), f"({[(round(dt, 3), b) for dt, b in pumps]})")
 
     # first to 3 ends the match; opens; new match after leaving rock
     sim = Sim(RiggedStrategy())

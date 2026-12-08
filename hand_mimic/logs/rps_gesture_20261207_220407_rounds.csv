@@ -1,0 +1,11 @@
+n,target,locked,outcome,reason,lock_ms,style,t_shoot,rock_confirm_ms
+1,rock,rock,correct,,633,pump,1003973.118,600
+2,rock,rock,correct,,632,pump,1003980.215,600
+3,scissors,scissors,correct,,33,pump,1003987.179,600
+4,paper,paper,correct,,98,pump,1003991.944,600
+5,rock,rock,correct,,632,pump,1003996.742,600
+6,scissors,scissors,correct,,33,pump,1004004.705,600
+7,scissors,scissors,correct,,-1,pump,1004009.470,600
+8,paper,paper,correct,,132,pump,1004014.168,600
+9,rock,rock,correct,,632,pump,1004018.999,600
+10,paper,paper,correct,,166,pump,1004026.063,600

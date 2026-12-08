@@ -1,0 +1,3 @@
+n,target,locked,outcome,reason,lock_ms,style,t_shoot,rock_confirm_ms
+1,scissors,scissors,correct,,265,still,1003013.509,600
+2,paper,paper,correct,,32,still,1003017.874,600

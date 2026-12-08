@@ -155,11 +155,12 @@ class RoundRecord:
 
 @dataclass
 class Settings:
-    beat: float = 0.5             # s per beat; ROCK, PAPER, SCISSORS, SHOOT
+    beat: float = 0.7             # s per beat (D1: 0.5 felt too fast in checkpoint 3, 0.7 chosen)
     window_before: float = 0.1    # throw window starts at SHOOT - this
     window_after: float = 0.6     # ... and ends at SHOOT + this
     stable_frames: int = 3        # same gesture this many frames in a row = locked
-    rock_confirm: float = 0.35    # rock only counts at/after SHOOT + this (D2; set in ch. 3)
+    rock_confirm: float = 0.25    # rock only counts at/after SHOOT + this (D2; ch. 3: p95 of paper/
+                                  # scissors lock = 172 ms; 150-250 ms all 59/60, 0 wrong; 250 chosen)
     robot_lead: float = 0.0       # fair: start the throw this early so it lands at SHOOT (ch. 2)
     hold_fist: float = 1.0        # hold rock this long in READY to start (D1)
     result_min: float = 1.5       # result on screen at least this long (D1)
