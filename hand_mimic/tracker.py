@@ -340,7 +340,7 @@ class HandTracker:
             self.cap.release()
 
 
-def draw(result, extra_lines=()):
+def draw(result, extra_lines=(), *, show_status=True):
     """Draw the right hand's landmarks and the status text onto result.frame (in place)."""
     img = result.frame
     h, w = img.shape[:2]
@@ -358,6 +358,8 @@ def draw(result, extra_lines=()):
         cv2.putText(img, f"{hand.label} {hand.score:.2f}", (pts[0][0] - 30, pts[0][1] + 25),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0) if is_right else (128, 128, 128), 2)
 
+    if not show_status:
+        return img
     color = (0, 200, 0) if result.right is not None else (0, 0, 255)
     lines = [f"FPS {result.fps:4.1f}   detect {result.detect_ms:4.1f} ms",
              result.state, *extra_lines]

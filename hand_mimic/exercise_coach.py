@@ -62,8 +62,9 @@ class ExerciseSet:
 
 def run(args):
     import cv2
+    from exercise_ui import ExerciseScreen
     from hand_driver import HandDriver
-    from tracker import Calibration, CurlFilter, HandTracker, clip01, draw, draw_curls, finger_distances
+    from tracker import Calibration, CurlFilter, HandTracker, clip01, draw, finger_distances
 
     calibration = Calibration()
     if not calibration.ready_robot():
@@ -72,12 +73,8 @@ def run(args):
 
     exercise = ExerciseSet(args.reps)
     smoothing = CurlFilter("euro")
-    instructions = {
-        "open": "Open your right hand and hold.",
-        "curl": "Curl your right fingers and hold.",
-        "reopen": "Open your right hand again and hold.",
-        "done": "Set complete. Press Space to repeat.",
-    }
+    if not args.live:
+        print("Camera only. To move the robot, start with --live --port COM4 (or your robot port).")
 
     with ExitStack() as cleanup:
         tracker = HandTracker(camera=args.camera)
@@ -85,8 +82,10 @@ def run(args):
         cleanup.callback(tracker.close)
         driver = cleanup.enter_context(HandDriver(port=args.port)) if args.live else None
         if driver is not None:
+            print(f"Robot live on {driver.port}. It demonstrates each exercise cue.")
             driver.open_hand()
             driver.wait_settled()
+        screen = ExerciseScreen(driver.port if driver is not None else None)
 
         robot_curled = False
         last_seen = None
@@ -116,12 +115,9 @@ def run(args):
                     driver.open_hand()
                 robot_curled = show_curl
 
-            lines = [f"Exercise Coach | Reps {exercise.completed}/{exercise.goal}",
-                     instructions[exercise.phase], "Q / Esc to quit"]
-            if exercise.last_range is not None:
-                summary = "  ".join(f"{f} {v:.2f}" for f, v in zip(FINGERS, exercise.last_range))
-                lines.append(f"Last rep curl change: {summary}")
-            image = draw_curls(draw(result, lines), curls, "Curl (0 = open, 1 = fist)")
+            progress = (now - exercise.hold_start) / HOLD_SECONDS if exercise.hold_start is not None else 0.0
+            image = screen.draw(draw(result, show_status=False), exercise.phase, exercise.completed,
+                                exercise.goal, curls, exercise.last_range, progress)
             cv2.imshow(WINDOW, image)
             key = cv2.waitKey(1) & 0xFF
             if key in (ord("q"), 27) or cv2.getWindowProperty(WINDOW, cv2.WND_PROP_VISIBLE) < 1:
