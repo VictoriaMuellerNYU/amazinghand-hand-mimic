@@ -128,11 +128,11 @@ Notes: `Round` returns a **list** of actions per frame (`ready`, `pump`, `throw`
 Build: `rps_poses.py` with `show(driver, "rock"|"paper"|"scissors", speed)` and `pump(driver, amplitude, speed)`, all through `HandDriver.set_curls`. `tools/test_rps_poses.py` shows each pose at speed 3 with read-back.
 
 Tests:
-- [ ] Rock, paper, scissors look right to me; **scissors: thumb doesn't hit the ring/index finger**; no buzzing
-- [ ] Read-back within ±5° of target for every servo in every pose (same tolerance as checkpoint 2 of the mimic)
-- [ ] Ctrl+C during a pose change → opens slowly, exits
+- [x] Rock, paper, scissors look right to me; **scissors: thumb doesn't hit the ring/index finger**; no buzzing — 7/7 poses "looks right" (no note typed, incl. both scissors poses, from rock and from paper); no blocked finger in read-back; no buzzing, no servo warm (confirmed by me after both runs)
+- [x] Read-back within ±5° of target for every servo in every pose (same tolerance as checkpoint 2 of the mimic) — max **2.8°** (servo 1, index θ1, in rock: 87.2 vs 90, the same value as mimic checkpoint 2, so a repeatable offset, not noise); all other servos ≤ 1.1°. Settle time at speed 3 (command → all within 5°): 0.76–0.82 s for all 6 transitions (`logs/test_rps_poses_20261207_201725.csv`)
+- [x] Ctrl+C during a pose change → opens slowly, exits — Ctrl+C at 2.36 s, 0.56 s into paper → rock (index/middle at ≈ 40/−41, ring/thumb at ≈ 58/−59, i.e. mid-move) → open in **0.70 s** at speed 3, torque 0 on 8/8 (read back), 0.9° from open, clean exit with run.sh (`logs/test_rps_poses_ctrlc_20261207_201843.csv`). Ring/thumb were further along than index/middle because the test changes pose every 0.6 s, shorter than the 0.76 s settle time, so they had not fully opened from scissors before rock was sent
 
-Result: max read-back error ___° · scissors collision-free: yes/no
+Result: max read-back error **2.8°** (servo 1 in rock; all others ≤ 1.1°) · scissors collision-free: **yes** (by eye at both scissors poses, no blocked finger in read-back) · settle at speed 3: 0.76–0.82 s · Ctrl+C mid-move → open in 0.70 s, torque off · buzzing/heat: **none**
 
 ---
 
@@ -244,9 +244,12 @@ Build: `tools/plot_rps.py` reads the CSV logs and makes: (1) bar chart of robot 
 | # | Prompt (short) | What the AI produced | What I changed / kept |
 |---|---|---|---|
 | 1 | Checkpoint 0: read TASK_RPS.md, TASK_HAND_MIMIC.md, README and the mimic code; go through D1–D5 with me, write the final choices; then `rps_logic.py` + `tools/test_rps_logic.py` | Found that the D2 rock rule (SHOOT + 0.35 s) makes the D4 < 300 ms target impossible for rock; asked 3 questions (rock rule, fair reveal timing, next-round start). Added a full-length hash + 128-bit nonce (8 hex = 32 bit is brute-forceable) and "hand lost in countdown → replay". Pure logic module (no cv2/servos) + 32 fake-clock tests | Chose: rock-confirm time set from ch. 3 data, < 300 ms target for paper/scissors only; fair robot lands at SHOOT and its move-start time is logged; next round arms only after my hand leaves rock |
+| 2 | Checkpoint 1: `rps_poses.py` (`show`, `pump` through `HandDriver.set_curls`) + `tools/test_rps_poses.py` at speed 3 with read-back and a Ctrl+C mode | Poses as in the table; `pump` only loosens the fist and returns (no sleep, so the camera loop is never blocked); test covers all 6 transitions, flags a blocked finger (stopped moving > 5° off), asks me after each pose and logs my notes; `--fake` mode for a no-hardware check, which also ran a real SIGINT | Kept all. I ran both hardware tests; confirmed every pose by eye, and no buzzing/heat when asked |
 
 ## AI mistakes log (for the paper's Discussion)
 
 | Checkpoint | What the AI claimed or did | How we caught it (which number) | Fix |
 |---|---|---|---|
 | 0 | Wrote the test harness so that `to_ready()` also returned at MATCH_OVER; `play_round` then pressed Space during the 3 s match-over screen (ignored there) and silently returned the **previous** round's record, so the first run reported a FAIL in the fairness-order test that was the test's own bug | Count mismatch in the first run: `choose calls 43, rounds 50` | `to_ready()` waits for READY only; `play_round` now raises if no new round was recorded. Re-run: 50 / 50, 32 / 32 pass |
+| 1 | The pose test script asked "looks right?" after each pose but never asked about **buzzing or heat**, which is part of the test; the AI reported the pose run as passed with that item left open | Checking the test list against the output before filling the Result line: the buzzing field had no data | Asked the user (answer: none) before closing the checkpoint; later hardware scripts should ask for every by-eye item of their test list |
+| 1 | The pose test printed `write 1588.6 ms` for the first move: the timer also covered the driver's "press Enter" prompt, so the number looks like a 1.6 s bus write | The other six writes took 10–11 ms | Explained to the user; not used as a result. Timing in checkpoint 2 must start after the first-move confirmation |
