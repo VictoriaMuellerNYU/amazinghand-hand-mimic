@@ -58,3 +58,11 @@ Press E to cycle between full-hand curls, isolated index curls, isolated thumb c
 Switching exercises starts a new set. Use `--exercise index`, `--exercise thumb`, or
 `--exercise scissors` to start with a specific movement. Press Space after completing a set to
 repeat it. Press Q or Esc to quit.
+
+## Prosthetic Grasp Bench Test
+
+Run `python hand_mimic/grasp_test.py --live --port COM4 --object "foam ball"` to compare two
+thumb curl settings while keeping the other finger targets fixed. Keep the hand fixed over a tray,
+start each trial from the same supported object placement, and record held, slipped, or missed
+after the hand releases. The CSV in `hand_mimic/logs/` contains operator scores and commanded
+curl settings. Run without `--live` to preview the trial order without moving the hand.
