@@ -36,3 +36,13 @@ while the safe stop is still running.
 | `hand_mimic/tools/test_driver.py` | hand **moves** | poses, read-back error, single fingers, `--ctrlc` safe stop |
 
 Power: **5 V only**. If a servo buzzes or gets warm, unplug the 5 V supply.
+
+## Simon Says
+
+Use the existing webcam calibration, or record your open hand and fist with `tracker.py` first.
+Run `python hand_mimic/simon_says.py` with the project’s Python environment for screen-only play.
+Add `--live --port COM4` to show the sequence with the robot on Windows, using your hand’s actual port.
+
+Press Space, watch the rock, paper, and scissors cues, then lower your hand briefly when prompted.
+Repeat the sequence with your right hand and hold each gesture until it registers. After a correct
+round, Space starts the next round with one added cue. Press Q or Esc to exit.

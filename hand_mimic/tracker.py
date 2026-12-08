@@ -21,6 +21,7 @@ import collections  # noqa: E402
 import json  # noqa: E402
 import math  # noqa: E402
 import statistics  # noqa: E402
+import sys  # noqa: E402
 import threading  # noqa: E402
 import time  # noqa: E402
 from dataclasses import dataclass, field  # noqa: E402
@@ -271,7 +272,8 @@ class HandTracker:
         if not os.path.exists(model_path):
             raise FileNotFoundError(f"MediaPipe model missing: {model_path}")
         if capture is None:
-            capture = cv2.VideoCapture(camera, cv2.CAP_AVFOUNDATION)
+            backend = cv2.CAP_AVFOUNDATION if sys.platform == "darwin" else cv2.CAP_ANY
+            capture = cv2.VideoCapture(camera, backend)
             if width:
                 capture.set(cv2.CAP_PROP_FRAME_WIDTH, width)
             if height:
