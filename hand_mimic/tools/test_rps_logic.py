@@ -1,0 +1,302 @@
+"""Checkpoint 0 (RPS) unit tests: rps_logic with a fake clock. No camera, no robot.
+
+Run:  hand_mimic/run.sh hand_mimic/tools/test_rps_logic.py
+
+Note: the fairness test uses the REAL random source (secrets), as the game does. A uniformity
+test at p > 0.01 therefore fails by pure chance about 1 run in 100; re-run once if only that fails.
+"""
+import inspect
+import math
+import os
+import random
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from rps_logic import (COUNTER, GESTURES, IDLE, MATCH_OVER, READY, RESULT, UNCLEAR,  # noqa: E402
+                       FairStrategy, RiggedStrategy, Round, Settings, classify, commit_hash,
+                       verify_commit, winner)
+
+FPS = 28.0
+DT = 1.0 / FPS
+results = []
+
+
+def check(name, ok, detail=""):
+    results.append(bool(ok))
+    print(f"[{'PASS' if ok else 'FAIL'}] {name} {detail}")
+
+
+class Sim:
+    """Feeds a Round one frame every DT seconds and records every action with its time."""
+
+    def __init__(self, strategy, settings=None, t0=100.0):
+        self.r = Round(strategy, settings)
+        self.t = t0
+        self.actions = []   # (t, Action)
+
+    def step(self, gesture, start=False):
+        acts = self.r.update(self.t, gesture, start)
+        self.actions += [(self.t, a) for a in acts]
+        self.t += DT
+        return acts
+
+    def run(self, seconds, gesture_fn, start_first=False):
+        """gesture_fn(t) -> gesture; runs for `seconds` of fake time."""
+        end = self.t + seconds
+        first = True
+        while self.t < end:
+            self.step(gesture_fn(self.t), start=start_first and first)
+            first = False
+
+    def until(self, cond, gesture_fn, max_s=30.0):
+        end = self.t + max_s
+        while not cond() and self.t < end:
+            self.step(gesture_fn(self.t))
+        return cond()
+
+    def play_round(self, throw_fn, start_with_space=True):
+        """From READY: start the countdown, then gesture = throw_fn(t - t_shoot) until the result.
+        Returns the RoundRecord."""
+        n = len(self.r.history)
+        self.step("rock", start=start_with_space)
+        if not start_with_space:
+            self.until(lambda: self.r.current is not None and self.r.state != READY, lambda t: "rock")
+        shoot = self.r.current.t_shoot
+        self.until(lambda: len(self.r.history) > n, lambda t: throw_fn(t - shoot), max_s=5)
+        if len(self.r.history) != n + 1:
+            raise AssertionError(f"no round was played (state {self.r.state})")
+        return self.r.history[-1]
+
+    def to_ready(self, gesture="paper"):
+        """Wait (showing a non-rock gesture) until READY (passes through MATCH_OVER if needed)."""
+        if not self.until(lambda: self.r.state == READY, lambda t: gesture):
+            raise AssertionError(f"never got to READY (state {self.r.state})")
+
+
+def throw_at(gesture, at=0.0, before="rock"):
+    """rock until SHOOT + at, then `gesture`."""
+    return lambda dt: before if dt < at else gesture
+
+
+def test_winner():
+    table = {("rock", "scissors"): "user", ("rock", "paper"): "robot", ("rock", "rock"): "tie",
+             ("paper", "rock"): "user", ("paper", "scissors"): "robot", ("paper", "paper"): "tie",
+             ("scissors", "paper"): "user", ("scissors", "rock"): "robot",
+             ("scissors", "scissors"): "tie"}
+    ok = all(winner(u, r) == w for (u, r), w in table.items())
+    check("winner correct for all 9 combinations", ok and len(table) == 9)
+    check("COUNTER[x] beats x for all 3", all(winner(COUNTER[x], x) == "user" for x in GESTURES),
+          f"{COUNTER}")
+
+
+def test_classifier():
+    def c(i, m, r, th=0.5):
+        return {"index": i, "middle": m, "ring": r, "thumb": th}
+    clean = {"rock": c(1, 1, 1), "paper": c(0, 0, 0), "scissors": c(0, 0, 1)}
+    check("clean rock / paper / scissors", all(classify(v) == k for k, v in clean.items()))
+    near = {"rock": c(0.9, 0.85, 0.95), "paper": c(0.1, 0.05, 0.2), "scissors": c(0.1, 0.2, 0.9)}
+    check("realistic noisy poses (0.05-0.2 off)", all(classify(v) == k for k, v in near.items()))
+    check("thumb is ignored (scissors with thumb open or closed)",
+          classify(c(0, 0, 1, 0.0)) == classify(c(0, 0, 1, 1.0)) == "scissors")
+    half = [c(0.5, 0.5, 0.5), c(0.5, 0, 1), c(0, 0.5, 1), c(0, 0, 0.5), c(1, 1, 0.5), c(1, 0, 1),
+            c(0, 1, 1), c(1, 1, 0), c(0.45, 0.45, 0.45), c(0.6, 0.6, 0.6)]
+    got = [classify(h) for h in half]
+    check("half-bent / mixed values -> unclear (10 cases)", all(g == UNCLEAR for g in got), f"{got}")
+    check("missing finger or no curls -> unclear",
+          classify({"index": 0, "middle": 0, "ring": None}) == UNCLEAR and classify(None) == UNCLEAR)
+
+
+def test_fair():
+    check("FairStrategy.choose takes no argument about my hand",
+          list(inspect.signature(FairStrategy.choose).parameters) == ["self"])
+    # choose() is called before the first throw-window frame, in every round
+    calls = []
+    fs = FairStrategy()
+    orig = fs.choose
+    sim = Sim(fs)
+
+    def spy():
+        calls.append(sim.t)
+        return orig()
+    fs.choose = spy
+    sim.step("paper")   # IDLE -> READY
+    rnd = random.Random(1)
+    ok_order, verified, n = True, True, 0
+    for _ in range(50):
+        sim.to_ready()
+        g = rnd.choice(GESTURES)
+        rec = sim.play_round(throw_at(g, rnd.uniform(-0.1, 0.2)))
+        n += 1
+        t_choose = calls[-1]
+        if not (rec.t_chosen == t_choose and rec.t_first_window_frame is not None
+                and t_choose < rec.t_first_window_frame):
+            ok_order = False
+        c = rec.commitment
+        verified &= verify_commit(c.digest, c.choice, c.nonce) and c.choice == rec.robot_planned
+    check("choose() called before the first throw-window frame (50 rounds)", ok_order and len(calls) == n,
+          f"(choose calls {len(calls)}, rounds {n})")
+    check("commitment hash checks out after the reveal (50 rounds)", verified)
+    c = sim.r.history[-1].commitment
+    other = next(g for g in GESTURES if g != c.choice)
+    check("a changed choice does NOT verify", not verify_commit(c.digest, other, c.nonce)
+          and len(c.digest) == 64 and len(c.nonce) == 32, "(64-hex SHA-256, 128-bit nonce)")
+    check("commit_hash is deterministic", commit_hash("rock", "ab") == commit_hash("rock", "ab"))
+
+    # robot throw is sent at SHOOT - robot_lead
+    sim = Sim(FairStrategy(), Settings(robot_lead=0.2))
+    sim.step("paper")
+    rec = sim.play_round(throw_at("paper", 0.0))
+    t_throw = [t for t, a in sim.actions if a.kind == "throw"]
+    lag = t_throw[0] - (rec.t_shoot - 0.2) if t_throw else None
+    check("fair throw sent at SHOOT - robot_lead (within 1 frame)", t_throw and 0 <= lag < DT + 1e-9,
+          f"(lag {lag * 1000:.1f} ms)" if lag is not None else "(no throw action)")
+
+    # distribution of 30 000 choices
+    fs = FairStrategy()
+    counts = {g: 0 for g in GESTURES}
+    N = 30000
+    for _ in range(N):
+        counts[fs.choose()] += 1
+    exp = N / 3
+    chi2 = sum((v - exp) ** 2 / exp for v in counts.values())
+    p = math.exp(-chi2 / 2)   # exact chi-square survival function for 2 degrees of freedom
+    pct = {g: 100 * v / N for g, v in counts.items()}
+    check("30 000 choices: each 33.3 % +- 1 %", all(abs(v - 100 / 3) <= 1 for v in pct.values()),
+          "(" + ", ".join(f"{g} {v:.2f} %" for g, v in pct.items()) + ")")
+    check("chi-square vs uniform p > 0.01", p > 0.01, f"(chi2 {chi2:.2f}, p {p:.3f})")
+
+
+def test_rigged():
+    sim = Sim(RiggedStrategy(), Settings(first_to=10**9))
+    sim.step("paper")
+    rnd = random.Random(2)
+    scored = won = 0
+    for _ in range(3000):
+        sim.to_ready()
+        g = rnd.choice(GESTURES)
+        rec = sim.play_round(throw_at(g, rnd.uniform(-0.1, 0.25)))
+        if rec.scored:
+            scored += 1
+            won += rec.outcome == "robot"
+    check("rigged wins 100 % of scored rounds with a clear throw", scored == 3000 and won == scored,
+          f"({won} / {scored} won, 3000 played)")
+    # scissors -> robot answers rock, which it already holds
+    sim = Sim(RiggedStrategy())
+    sim.step("paper")
+    rec = sim.play_round(throw_at("scissors", 0.0))
+    check("rigged: my scissors -> robot rock, sent at the lock frame",
+          rec.robot == "rock" and rec.t_throw_cmd == rec.t_lock)
+
+
+def test_state_machine():
+    # no throw -> again, not scored
+    sim = Sim(FairStrategy())
+    sim.step("paper")
+    rec = sim.play_round(lambda dt: UNCLEAR if dt > -0.2 else "rock")
+    check("no throw in window -> 'again', not scored",
+          rec.outcome == "again" and not rec.scored and rec.reason == "no throw"
+          and sum(sim.r.score.values()) == 0, f"({rec.outcome}, {rec.reason})")
+
+    # rock from the countdown counts only after SHOOT + 0.35
+    sim = Sim(RiggedStrategy())
+    sim.step("paper")
+    rec = sim.play_round(lambda dt: "rock")
+    dt_lock = rec.t_lock - rec.t_shoot
+    check("held rock locks only at/after SHOOT + 0.35 s", rec.user == "rock" and 0.35 <= dt_lock < 0.35 + DT,
+          f"(locked at SHOOT + {dt_lock * 1000:.0f} ms)")
+    # paper at SHOOT locks after 3 frames, long before 0.35
+    sim = Sim(RiggedStrategy())
+    sim.step("paper")
+    rec = sim.play_round(throw_at("paper", 0.0))
+    dt_lock = rec.t_lock - rec.t_shoot
+    check("paper at SHOOT locks after 3 stable frames", rec.user == "paper" and dt_lock < 3 * DT + 1e-9,
+          f"(SHOOT + {dt_lock * 1000:.0f} ms)")
+    # rock -> scissors at SHOOT + 0.2: rock did not lock early, scissors wins
+    sim = Sim(RiggedStrategy())
+    sim.step("paper")
+    rec = sim.play_round(throw_at("scissors", 0.2))
+    check("late change from rock to scissors (SHOOT + 0.2 s) -> scissors", rec.user == "scissors")
+    # 2 frames of scissors are not enough
+    sim = Sim(RiggedStrategy())
+    sim.step("paper")
+    rec = sim.play_round(lambda dt: "scissors" if 0 <= dt < 2 * DT else ("paper" if dt >= 2 * DT else "rock"))
+    check("2-frame scissors blip is not locked (paper is)", rec.user == "paper")
+
+    # change after lock changes nothing
+    sim = Sim(FairStrategy())
+    sim.step("paper")
+    rec = sim.play_round(lambda dt: "rock" if dt < 0 else ("paper" if dt < 0.15 else "scissors"))
+    check("changing my hand after lock-in changes nothing", rec.user == "paper" and sim.r.state == RESULT)
+
+    # pumps on beats 0, 1, 2
+    sim = Sim(RiggedStrategy())
+    sim.step("paper")
+    rec = sim.play_round(throw_at("paper", 0.0))
+    pumps = [(t - rec.t_countdown, a.arg) for t, a in sim.actions if a.kind == "pump"]
+    ok = [b for _, b in pumps] == [0, 1, 2] and all(0 <= dt - 0.5 * b < DT + 1e-9 for dt, b in pumps)
+    check("3 pumps, on beats 0 / 0.5 / 1.0 s; SHOOT at 1.5 s", ok and math.isclose(rec.t_shoot - rec.t_countdown, 1.5),
+          f"({[(round(dt, 3), b) for dt, b in pumps]})")
+
+    # first to 3 ends the match; opens; new match after leaving rock
+    sim = Sim(RiggedStrategy())
+    sim.step("paper")
+    for _ in range(3):
+        sim.to_ready()
+        sim.play_round(throw_at("paper", 0.0))
+    sim.run(1.6, lambda t: "paper")
+    opened = any(a.kind == "open" for _, a in sim.actions)
+    check("first to 3 ends the match (robot 3:0), robot opens",
+          sim.r.state == MATCH_OVER and sim.r.match_winner == "robot" and opened, f"(score {sim.r.score})")
+    sim.run(3.5, lambda t: "paper")
+    check("new match after the match-over screen: score reset, READY",
+          sim.r.state == READY and sim.r.score == {"user": 0, "robot": 0, "tie": 0})
+
+    # 5 s without hand -> IDLE + open
+    sim = Sim(FairStrategy())
+    sim.step("paper")
+    sim.run(4.9, lambda t: None)
+    s1 = sim.r.state
+    sim.run(0.2, lambda t: None)
+    check("5 s without a hand -> IDLE and robot opens (not at 4.9 s)",
+          s1 == READY and sim.r.state == IDLE and sim.actions[-1][1].kind == "open", f"(at 4.9 s: {s1})")
+
+    # hand lost in the countdown -> again
+    sim = Sim(FairStrategy())
+    sim.step("paper")
+    rec = sim.play_round(lambda dt: None if dt > -1.2 else "rock")
+    check("hand lost 0.5 s in the countdown -> 'again', not scored, no robot throw",
+          rec.outcome == "again" and rec.reason == "hand lost"
+          and not any(a.kind == "throw" for _, a in sim.actions))
+
+    # D1: fist hold starts a round; after a rock throw the fist hold is not armed
+    sim = Sim(RiggedStrategy())
+    sim.step("paper")
+    sim.run(0.9, lambda t: "rock")
+    s_09 = sim.r.state
+    sim.run(0.2, lambda t: "rock")
+    check("hold fist 1 s in READY starts the countdown (not at 0.9 s)",
+          s_09 == READY and sim.r.current is not None and sim.r.state != READY)
+    sim.until(lambda: sim.r.state == RESULT, lambda t: "rock")   # I threw rock
+    sim.run(5, lambda t: "rock")                                 # keep holding the fist
+    check("after a rock throw, keeping the fist does NOT start the next round",
+          sim.r.state == READY and len(sim.r.history) == 1)
+    sim.run(0.2, lambda t: "paper")
+    sim.run(1.1, lambda t: "rock")
+    check("after leaving rock once, fist 1 s starts the next round", sim.r.state not in (READY, RESULT))
+    # Space starts
+    sim = Sim(FairStrategy())
+    sim.step("paper")
+    sim.step("paper", start=True)
+    check("Space in READY starts the countdown", sim.r.current is not None and sim.r.state != READY)
+
+
+def main():
+    for t in (test_winner, test_classifier, test_fair, test_rigged, test_state_machine):
+        print(f"\n--- {t.__name__}")
+        t()
+    print(f"\n{sum(results)} / {len(results)} pass")
+    return 0 if all(results) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

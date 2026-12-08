@@ -48,7 +48,9 @@ hand_mimic/
 
 ---
 
-## Design decisions (confirm with me at the start of checkpoint 0, then write the final choice here)
+## Design decisions (confirmed 2026-12-07, checkpoint 0)
+
+Each decision keeps the proposal below; the **Final** line under it is what we build.
 
 ### D1. How does a round start? (the "fist pump")
 With people, both players pump a fist 3 times and throw on the 4th beat. The robot has no wrist, so it can't pump its arm. Proposal:
@@ -60,6 +62,8 @@ With people, both players pump a fist 3 times and throw on the 4th beat. The rob
 
 Why robot-led: a fixed, known SHOOT time makes the throw window, the timing measurements and the fair/rigged comparison clean. A human-led tempo adds a pump detector whose errors would mix into the results.
 
+**Final D1:** robot-led beat as proposed (0.5 s per beat, fist squeeze on each beat, hold fist ~1 s or `Space` to start). **Starting the next round:** the 1 s fist hold only arms after the result has been on screen ≥ 1.5 s **and** my hand has left rock at least once since the throw (or I press `Space`). Reason: after I throw rock I am already holding a fist, and the next round must not start by accident.
+
 ### D2. When is my throw read?
 - **Throw window**: from SHOOT − 0.1 s to SHOOT + 0.6 s (tunable)
 - My throw = the first gesture that is the **same for 3 frames in a row** (≈ 100 ms at 28 FPS) inside the window
@@ -67,11 +71,15 @@ Why robot-led: a fixed, known SHOOT time makes the throw window, the timing meas
 - Nothing stable in the window → **"no throw, again"**: the round is replayed and not scored (same rule in both modes)
 - After my throw is locked, changing my hand does not change the result (no late switching)
 
+**Final D2:** as proposed. The rock-confirm time (SHOOT + 0.35 s) is a **placeholder**: checkpoint 3 sets it from data (95th percentile of my paper/scissors lock times + margin) and writes the chosen value here. Known risk to measure in checkpoint 3: going from fist to paper may pass through a scissors-like shape for a few frames (index/middle open before the ring), which a 3-frame lock could catch.
+
 ### D3. Fair mode: how to prove the robot doesn't peek
 - The robot chooses with `secrets.choice(["rock", "paper", "scissors"])` **at the start of the countdown**, before any throw-window frame exists
 - Commitment: at that moment the screen and the log show `sha256(choice + random nonce)[:8]`; after the round the choice and the nonce are shown, so anyone can check it wasn't changed
 - In the code, `FairStrategy.choose()` takes **no argument about my hand**. A unit test checks that it is called before the first throw-window frame
 - The robot moves to its choice exactly at SHOOT (minus the measured servo delay, so it lands on time)
+
+**Final D3:** as proposed: robot **starts moving early so its pose lands at SHOOT**. Because that shows its choice slightly before SHOOT, the log also records **when the robot started moving**, so the paper can show that my throw locked too soon after that for me to have reacted (human reaction time ≈ 200 ms). Commitment details (my addition, to make "provably" hold): nonce = `secrets.token_hex(16)` (128 bit); the **full** 64-hex SHA-256 of `choice + ":" + nonce` goes in the log and is what `--verify` checks; the screen shows only the first 8 hex characters (8 hex = 32 bit alone could be brute-forced on a laptop, so it is a display aid, not the proof).
 
 ### D4. Rigged mode: how to always win in time
 - The robot holds **rock** through the countdown (it is pumping a fist anyway)
@@ -81,11 +89,15 @@ Why robot-led: a fixed, known SHOOT time makes the throw window, the timing meas
 - Optional `--reveal-delay` for fair mode, so both modes reveal at the same moment and an observer can't tell them apart by timing (useful for a blinded test, stretch)
 - If my throw is unclear: robot stays in rock and the round is replayed (same as fair mode), so "always wins" means: **wins every round that is scored**
 
+**Final D4:** as proposed. Because of the D2 rock rule, I can't lock rock before the rock-confirm time (≥ 0.35 s for now), so the **< 300 ms target applies to paper and scissors only**; latency when I throw rock is reported on its own line.
+
 ### D5. How does the game end?
 - Match: **first to 3 wins** (`--first-to N`); ties replay. Then a "YOU WIN / ROBOT WINS" screen with the score, the robot does a short closing move (e.g. opens slowly), and the game waits for a new match (hold fist 1 s or `Space`)
 - **No hand in view for 5 s** → back to idle (robot opens slowly at speed 3, holds)
 - `q` / Esc / Ctrl+C → open slowly, exit (always works, in every state)
 - Mode chosen at start: `--mode fair|rigged` (and `m` key in idle to switch, shown on screen; stretch: hide the mode for a blinded test)
+
+**Final D5:** as proposed. Addition: if my hand is lost **during the countdown or throw window**, the round is aborted and replayed, not scored (same rule as "no throw"); the 5 s rule to go back to idle still applies.
 
 ---
 
@@ -100,13 +112,14 @@ Build: confirm D1–D5 with me and write the final choices above. Then `rps_logi
 `tools/test_rps_logic.py` (fake clock, synthetic gesture streams).
 
 Tests:
-- [ ] `winner` correct for all 9 combinations; `COUNTER[x]` beats x for all 3
-- [ ] Classifier on synthetic curls: the 3 clean poses correct; half-bent values → "unclear"
-- [ ] Fair: `choose()` is called before the first throw-window frame; commitment hash checks out after the reveal; 30 000 simulated choices → each 33.3 % ± 1 % (χ² p > 0.01)
-- [ ] Rigged: wins 100 % of 3 000 simulated rounds with a clear throw
-- [ ] State machine: no throw in window → replay, not scored; rock-from-countdown only counts after SHOOT + 0.35 s; changing the throw after lock-in changes nothing; first-to-3 ends the match; 5 s without hand → IDLE
+- [x] `winner` correct for all 9 combinations; `COUNTER[x]` beats x for all 3
+- [x] Classifier on synthetic curls: the 3 clean poses correct; half-bent values → "unclear" — clean and noisy (0.05–0.2 off) poses correct; 10/10 half-bent or mixed cases → unclear; thumb ignored; missing finger → unclear
+- [x] Fair: `choose()` is called before the first throw-window frame; commitment hash checks out after the reveal; 30 000 simulated choices → each 33.3 % ± 1 % (χ² p > 0.01) — 50/50 rounds chosen at countdown start (1.4 s before the first window frame); 50/50 reveals verify, a changed choice fails; 6 runs of 30 000: every share within 32.70–33.95 %, χ² p = 0.198, 0.934, 0.058, 0.068, 0.275, 0.422 (p for 2 df computed exactly as exp(−χ²/2), no scipy); fair throw sent 21 ms after SHOOT − lead (one 36 ms frame step)
+- [x] Rigged: wins 100 % of 3 000 simulated rounds with a clear throw — 3000/3000 scored, 3000/3000 won
+- [x] State machine: no throw in window → replay, not scored; rock-from-countdown only counts after SHOOT + 0.35 s; changing the throw after lock-in changes nothing; first-to-3 ends the match; 5 s without hand → IDLE — all pass; held rock locked at SHOOT + 357 ms (first frame after 350 ms at 28 FPS); paper at SHOOT locked at + 71 ms (3 frames); also tested: 2-frame blip not locked, pumps at 0 / 0.5 / 1.0 s, hand lost 0.5 s in countdown → again, D1 arming (fist after a rock throw does not restart; leave rock, then fist 1 s does), Space starts
 
-Result: decisions D1–D5 confirmed: yes/no · unit tests ___ / ___ pass
+Result: decisions D1–D5 confirmed: **yes** (2026-12-07) · unit tests **32 / 32** pass (`tools/test_rps_logic.py`, 6 runs, fake clock at 28 FPS, 2026-12-07)
+Notes: `Round` returns a **list** of actions per frame (`ready`, `pump`, `throw`, `open`), because one frame can trigger two (e.g. the last pump and the fair throw). Actions only fire on camera frames, so they can be up to one frame (≈ 36 ms) late; checkpoint 5 measures whether that matters. Not covered by a decision, chosen by the AI (tell me if you want it changed): going to IDLE after 5 s without a hand **keeps the match score**.
 
 ---
 
@@ -144,6 +157,8 @@ Build: `tools/test_rps_gesture.py`: guided test, the screen says which gesture t
 Tests:
 - [ ] **Confusion matrix**, 20 throws per gesture (60 total): accuracy **≥ 95 %**; write the matrix here. Wrong class (e.g. scissors read as paper) is worse than "unclear"; count them separately
 - [ ] Time from SHOOT to my throw being locked (3 stable frames): mean ± SD per gesture
+- [ ] Set the rock-confirm time (D2) from the 95th percentile of the paper/scissors lock times + margin; write the value into D2
+- [ ] Count how often fist → paper is wrongly locked as scissors on the way (D2 risk)
 - [ ] Pumping my fist up and down during the countdown does not cause wrong locks (motion blur check): 10 rounds pumping vs 10 still
 - [ ] If the thumb or little finger make scissors/paper unreliable, try them as an extra signal and write down which version was kept and why (with numbers, like checkpoint 4 of the mimic)
 
@@ -177,6 +192,7 @@ Tests:
 - [ ] Every logged commitment hash matches its reveal (`tools/plot_rps.py --verify`)
 - [ ] In the log, the robot's choice time is **before** SHOOT − 0.1 s in every round
 - [ ] Robot's pose is reached within ±100 ms of SHOOT (mean ± SD)
+- [ ] Time from the robot starting to move to my throw locking (D3): mean ± SD, and how many rounds were under 200 ms
 
 Result: robot rock / paper / scissors = ___ / ___ / ___ (χ² p = ___) · I won ___ · tie ___ · robot won ___ · reveal timing ___ ± ___ ms vs SHOOT
 
@@ -188,7 +204,7 @@ Build: `rps_game.py --mode rigged` live, speed 7 for the answer. Same CSV log pl
 
 Tests:
 - [ ] **30 scored rounds**: robot wins **30 / 30** (any loss: write down why, from the log)
-- [ ] Latency per round, mean ± SD: SHOOT → my throw locked, locked → command sent, command → robot pose reached, and the total. Split by my gesture (scissors should be ≈ 0 ms robot motion)
+- [ ] Latency per round, mean ± SD (target < 300 ms total for paper/scissors; rock reported separately, see D4): SHOOT → my throw locked, locked → command sent, command → robot pose reached, and the total. Split by my gesture (scissors should be ≈ 0 ms robot motion)
 - [ ] Filmed check (phone slow-motion, my hand and the robot in one shot, 5 rounds): frames from my hand finishing the throw to the robot finishing its throw
 - [ ] Does it *look* simultaneous? Ask 2–3 people to watch 10 rounds without knowing the mode and say "fair" or "cheating"; write the answers down (stretch if time is short)
 
@@ -227,8 +243,10 @@ Build: `tools/plot_rps.py` reads the CSV logs and makes: (1) bar chart of robot 
 
 | # | Prompt (short) | What the AI produced | What I changed / kept |
 |---|---|---|---|
+| 1 | Checkpoint 0: read TASK_RPS.md, TASK_HAND_MIMIC.md, README and the mimic code; go through D1–D5 with me, write the final choices; then `rps_logic.py` + `tools/test_rps_logic.py` | Found that the D2 rock rule (SHOOT + 0.35 s) makes the D4 < 300 ms target impossible for rock; asked 3 questions (rock rule, fair reveal timing, next-round start). Added a full-length hash + 128-bit nonce (8 hex = 32 bit is brute-forceable) and "hand lost in countdown → replay". Pure logic module (no cv2/servos) + 32 fake-clock tests | Chose: rock-confirm time set from ch. 3 data, < 300 ms target for paper/scissors only; fair robot lands at SHOOT and its move-start time is logged; next round arms only after my hand leaves rock |
 
 ## AI mistakes log (for the paper's Discussion)
 
 | Checkpoint | What the AI claimed or did | How we caught it (which number) | Fix |
 |---|---|---|---|
+| 0 | Wrote the test harness so that `to_ready()` also returned at MATCH_OVER; `play_round` then pressed Space during the 3 s match-over screen (ignored there) and silently returned the **previous** round's record, so the first run reported a FAIL in the fairness-order test that was the test's own bug | Count mismatch in the first run: `choose calls 43, rounds 50` | `to_ready()` waits for READY only; `play_round` now raises if no new round was recorded. Re-run: 50 / 50, 32 / 32 pass |
