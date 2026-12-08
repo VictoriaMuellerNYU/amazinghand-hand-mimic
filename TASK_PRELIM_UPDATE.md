@@ -58,20 +58,22 @@ UPDATE_PRELIMINARY.md         # U3
 - `tools/plot_speed.py <csv>`: one figure, θ1 vs. time, one colour per speed (mean of 3 trials as line, individual trials faint), closing and opening as two panels; dashed line for the target. Prints the metrics table (mean ± SD per speed) and saves `logs/figures/speed_<finger>.png` (300 dpi, readable at half-page width)
 
 **Tests:**
-- [ ] `test_motion_log.py` all pass (no hardware)
-- [ ] Hardware run on the index finger: 4 speeds × 3 trials × 2 directions logged, no buzzing / heat, other fingers moved < 2°
-- [ ] Move time decreases monotonically with speed (1 slowest, 7 fastest); SD per speed small vs. the differences
-- [ ] Final error ≤ 5° at every speed
-- [ ] Figure readable when printed at half-page width
+- [x] `test_motion_log.py` all pass (no hardware) — **25/25** (also `test_clamp.py` 17/17, `test_rps_logic.py` 61/61 after the driver got `read_servos`)
+- [x] Hardware run on the index finger: 4 speeds × 3 trials × 2 directions logged, no buzzing / heat, other fingers moved < 2° — **done on the MIDDLE finger** (`logs/speed_test_middle_20261208_105651.csv`): 24/24 moves, other fingers moved max **0.3°**, temperature 21 → max 23 °C, no buzzing/heat (user: "all works fine"). Index: 3/4/5 × 3 trials complete (`…index_20261208_105408.csv`, final error ≤ 3.1°, others ≤ 0.3°); the full index run (`…index_20261208_105953.csv`) stopped after 7/24 moves (speed 1 × 3, one speed-3 close), so **the index never ran at speed 7**
+- [x] Move time decreases monotonically with speed (1 slowest, 7 fastest); SD per speed small vs. the differences — close 1750 > 586 > 347 > 251 ms, open 1730 > 573 > 343 > 245 ms; largest SD 5 ms vs smallest gap 96 ms
+- [x] Final error ≤ 5° at every speed — worst **1.5°** (θ2); index (partial runs): worst 3.1° (servo 1, the known 87 vs 90 offset)
+- [x] Figure readable when printed at half-page width — 3.4 × 3.9 in, 300 dpi, fonts 6.5–7.5 pt, checked by eye (`logs/figures/speed_middle.png`)
 
 | Speed | Close 10→90 % (ms) | Open 10→90 % (ms) | Peak speed (°/s) | Final error (°) |
 |---|---|---|---|---|
-| 1 | | | | |
-| 3 | | | | |
-| 5 | | | | |
-| 7 | | | | |
+| 1 | 1750 ± 1 | 1730 ± 5 | 107 ± 10 / 130 ± 6 | 1.1 ± 0.5 (max 1.5) |
+| 3 | 586 ± 0 | 573 ± 2 | 231 ± 11 / 225 ± 0 | 0.9 ± 0.6 (max 1.5) |
+| 5 | 347 ± 0 | 343 ± 1 | 355 ± 6 / 358 ± 6 | 0.8 ± 0.5 (max 1.2) |
+| 7 | 251 ± 1 | 245 ± 3 | 505 ± 6 / 492 ± 6 | 0.9 ± 0.6 (max 1.5) |
 
-Result: ___
+(middle finger, 3 trials per cell, mean ± SD; peak speed close / open over a 30 ms window; final error = worst of θ1/θ2; from `plot_speed.py` → `logs/figures/speed_middle_metrics.md`)
+
+Result: **middle finger** (`logs/speed_test_middle_20261208_105651.csv`, figure `logs/figures/speed_middle.png`): 10→90 % close 1750 / 586 / 347 / 251 ms and open 1730 / 573 / 343 / 245 ms at speed 1 / 3 / 5 / 7 (SD ≤ 5 ms) · peak 107–130 → 492–505 °/s · final error ≤ 1.5° · other fingers ≤ 0.3° · dead time 115 ± 3 (speed 1) → 49 ± 4 ms (speed 7) · 21–23 °C, no buzzing. Index: speeds 3/4/5 complete (close 590 / 442 / 356 ms), speed 7 not run (full run stopped at move 7/24); ring and thumb not run. Decided to move on to U1 under time pressure (2026-12-08)
 
 ---
 
@@ -87,13 +89,13 @@ Result: ___
 - Startup: the driver's Enter prompt in the terminal before the window opens (first move = open, speed 3). Closing the window, `q` or Ctrl+C → `safe_stop`
 
 **Tests:**
-- [ ] `--dry-run` opens, every button works, Save figure writes a PNG (AI can check this itself, headless with the Agg backend)
-- [ ] On the hand: every pose and every single-finger move reached with read-back error ≤ 5°
-- [ ] Rock ↔ paper ↔ scissors at speed 7 through `PoseMover`: no collision
-- [ ] Live plot keeps ≥ 30 updates/s while the hand moves
-- [ ] Closing the window mid-move → hand opens slowly, torque off (read back)
+- [x] `--dry-run` opens, every button works, Save figure writes a PNG (AI can check this itself, headless with the Agg backend) — `tools/test_control_ui.py` **29/29** (every button/radio through its real callback; disabled while moving; half refused above speed 3 until reached at 3; comparison waits before speed 7; PNG 221 kB; stop → open + torque off); user's dry run in the real macOS window: 3 commands, 45–49 updates/s, Ctrl+C → safe stop
+- [ ] On the hand: every pose and every single-finger move reached with read-back error ≤ 5° — **poses all yes at speed 3**: half 1.3°, rock 2.8°, scissors 0.8°, paper 0.6°, fist 2.8°, open 0.9° (2.8° = servo 1 offset); single fingers: middle 1.5°, index 2.8° (speed 5); **ring and thumb not run** (`logs/control_ui_20261208_111340*`)
+- [ ] Rock ↔ paper ↔ scissors at speed 7 through `PoseMover`: no collision — **not run** (all poses at speed 3)
+- [x] Live plot keeps ≥ 30 updates/s while the hand moves — **41–51 updates/s** over 13 hand commands (from the tick log; longest single gap 71 ms)
+- [ ] Closing the window mid-move → hand opens slowly, torque off (read back) — **not run on the hand** (dry run: Ctrl+C → open in 0.68 s; headless test: torque off)
 
-Result: ___
+Result (**open**, moved on to U2 under time pressure, 2026-12-08): poses at speed 3 max error **2.8°** (servo 1 offset), single fingers (index, middle at speed 5) ≤ 2.8° · live plot **41–51 updates/s** while moving · screenshot `logs/figures/ui_20261208_111449.png` (comparison speeds 1/3/5 on the index; the speed-7 part was not continued) · still to do: ring + thumb single moves, rock/paper/scissors at speed 7, close window mid-move
 
 ---
 
@@ -141,11 +143,14 @@ Result: ___
 
 | # | Prompt (short) | What the AI produced | What I kept / changed |
 |---|---|---|---|
+| 1 | U0: one finger at speeds 1/3/5/7, CSV + figure + metrics; later "this works, move on to the other fingers", "run index first", "jump to the UI, we are under time pressure" | `motion_log.py` (record_move: 2-servo read-back at ~1 ms/sample; metrics), `HandDriver.read_servos`, `MovingFakeController` + `FakeClock` in `test_clamp.py`, 25 unit tests, `speed_test.py` (speed-7 Enter, crosstalk from 8-servo read before/after), `plot_speed.py` (ordinal blue ramp, validated); diagnostic that found the 10 ms peak-speed quantisation | Ran 3/4/5 instead of 3 alone for the first watched run; ran the full test on the middle finger; full index run stopped at 7/24 moves, so U0 is recorded with the middle finger |
+| 2 | U1: "jump to the UI, we are under time pressure; choose fingers, speed and poses (rock, scissors, paper)"; "where do we save the figures?" | `control_ui.py` (matplotlib widgets, 50 Hz timer with blitting, PoseMover for every command, half-pose speed-3 rule, speed comparison via `record_move` with a speed-7 click, Save figure, tick/command/compare CSVs, own SIGINT flag so Ctrl+C closes the window and the driver's safe stop runs); `tools/test_control_ui.py` 29 headless checks | Ran poses at speed 3 and index/middle at speed 5 on the hand, saved 2 screenshots; stopped before speed 7 and unplugged the robot to move on to U2 |
 
 ## AI mistakes log (for the paper's Discussion)
 
 | Checkpoint | What the AI claimed or did | How we caught it (which number) | Fix |
 |---|---|---|---|
+| U0 | Said a 10 ms slope window would be enough for the peak angular speed | First hand run (`logs/speed_test_index_20261208_105502.csv`): every peak was a multiple of 29.3 °/s (293.0 at speed 3 both ways, 351.6, 380.9 …) = one 0.293° read-back step per 10 ms. Diagnostic on the same samples: speed 3 close 293 (10 ms) → 239 (20) → 233 (30) → 211 °/s (50) | `SPEED_WINDOW_MS` = 30 ms (9.8 °/s resolution); peaks recomputed from the logged samples by `plot_speed.py` |
 
 ---
 

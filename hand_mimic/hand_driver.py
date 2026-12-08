@@ -172,8 +172,12 @@ class HandDriver:
 
     def read_angles(self):
         """{servo id: relative degrees or None if no answer}"""
+        return self.read_servos(SERVO_IDS)
+
+    def read_servos(self, ids):
+        """Read-back of only these servos (fast: ~0.5 ms per servo). {id: relative deg or None}"""
         out = {}
-        for sid in SERVO_IDS:
+        for sid in ids:
             try:
                 raw = float(np.rad2deg(_scalar(self.c.read_present_position(sid))))
                 out[sid] = raw - MIDDLE_POS[sid - 1]

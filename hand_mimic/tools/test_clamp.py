@@ -43,6 +43,75 @@ class FakeController:
             self.pos[sid] = self.goal[sid]
 
 
+class FakeClock:
+    """Simulated time in seconds; MovingFakeController advances it on every read."""
+
+    def __init__(self):
+        self.t = 0.0
+
+    def __call__(self):
+        return self.t
+
+    def sleep(self, dt):
+        self.t += max(0.0, dt)
+
+
+class MovingFakeController(FakeController):
+    """FakeController whose servos TAKE TIME to move (for motion_log tests and dry runs).
+
+    After a goal is written the servo waits `dead_s`, then moves towards the goal at
+    `deg_per_s_per_speed` x speed (constant rate, no overshoot). With a FakeClock every read costs
+    `read_s` of simulated time, like the ~0.5 ms of a real read. Without one it uses real time.
+    Not a model of the real servo's acceleration; good enough to make plots move.
+    """
+
+    def __init__(self, start_rel=None, clock=None, read_s=0.0005, dead_s=0.045,
+                 deg_per_s_per_speed=60.0):
+        super().__init__(start_rel)
+        import time
+        self.clock = clock or time.perf_counter
+        self.fake_clock = clock if isinstance(clock, FakeClock) else None
+        self.read_s, self.dead_s, self.rate = read_s, dead_s, deg_per_s_per_speed
+        self.goal_t = {}
+        self.last_t = self.clock()
+        self.reads = []          # servo ids in read order (tests check which servos were read)
+
+    def _advance(self):
+        now = self.clock()
+        dt = now - self.last_t
+        self.last_t = now
+        for sid, g in self.goal.items():
+            if not self.torque[sid] or now - self.goal_t[sid] < self.dead_s:
+                continue
+            step = np.deg2rad(self.rate * float(self.speed.get(sid, 1))) * dt
+            d = g - self.pos[sid]
+            self.pos[sid] = g if abs(d) <= step else self.pos[sid] + np.sign(d) * step
+
+    def read_present_position(self, sid):
+        if self.fake_clock is not None:
+            self.fake_clock.t += self.read_s
+        elif self.read_s:
+            import time
+            time.sleep(self.read_s)      # real clock: a read takes time, like the bus
+        self._advance()
+        self.reads.append(sid)
+        return [self.pos[sid]]
+
+    def write_goal_position(self, sid, rad):
+        self._advance()
+        self.goal[sid] = rad
+        self.goal_t[sid] = self.clock()
+        self.log.append(("goal", sid, rad))
+
+    def write_torque_enable(self, sid, v):
+        self._advance()
+        self.torque[sid] = v
+        self.log.append(("torque", sid, v))
+
+    def read_present_temperature(self, sid):
+        return [20.0]
+
+
 def goal_rel(fc, sid):
     return float(np.rad2deg(fc.goal[sid])) - MIDDLE_POS[sid - 1]
 

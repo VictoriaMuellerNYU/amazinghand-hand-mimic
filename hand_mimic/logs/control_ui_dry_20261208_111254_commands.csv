@@ -1,0 +1,4 @@
+t_s,command,speed,reached_ms,how,max_err_deg,worst_servo,updates_per_s
+7.175,half,3,343,within 5°,0.00,1,45.5
+9.175,rock,3,343,within 5°,0.00,6,47.0
+11.889,index close,3,61,within 5°,0.00,6,48.6

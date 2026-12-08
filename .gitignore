@@ -20,3 +20,5 @@ hand_mimic/logs/*.mov
 *.task
 
 .DS_Store
+# U2 camera frames with landmarks (show a person's hand / face): keep local
+hand_mimic/logs/figures/landmarks_*
