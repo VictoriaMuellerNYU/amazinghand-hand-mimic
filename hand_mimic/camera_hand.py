@@ -57,6 +57,16 @@ class Mimic:
         self.n_writes = 0          # finger commands sent
         self.write_ms = []         # time of each set_pose call
 
+    def step_frame(self, result, calibration):
+        raw = None
+        if result.right is not None:
+            h, w = result.frame.shape[:2]
+            raw = calibration.robot_curls(finger_distances(result.right, w, h), clip=False)
+        return self.step(raw, result.t_capture)
+
+    def servo_targets(self):
+        return curls_to_targets(self.curls)
+
     def step(self, raw_curls, t):
         """raw_curls: {finger: unclipped curl} or None if no right hand. Returns state text."""
         if raw_curls is None:
@@ -69,7 +79,7 @@ class Mimic:
             self.filter.reset()
         self.last_seen = t
         self.curls = clip01(self.filter(raw_curls, t))
-        self.targets = curls_to_targets(self.curls)
+        self.targets = self.servo_targets()
         changed = {}
         for f, (t1, t2) in self.targets.items():
             prev = self.sent[f]
@@ -96,9 +106,14 @@ def target_lines(targets, sent):
     return out
 
 
-def main():
+def main(mimic_type=Mimic, *, dry_run_default=False):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dry-run", action="store_true", help="print target angles, send nothing")
+    mode_args = ap.add_mutually_exclusive_group()
+    mode_args.add_argument("--dry-run", action="store_true", default=dry_run_default,
+                           help="print target angles without sending servo commands")
+    if dry_run_default:
+        mode_args.add_argument("--live", action="store_false", dest="dry_run",
+                               help="enable servo commands after the first-move prompt")
     ap.add_argument("--filter", choices=FILTERS, default="euro")
     ap.add_argument("--deadband", type=float, default=2.0, help="min angle change (deg) to resend a finger")
     ap.add_argument("--camera", type=int, default=0, help="webcam index")
@@ -122,10 +137,10 @@ def main():
             print("First move: open hand.")
             driver.open_hand()  # prints the 8 angles and waits for Enter
             driver.wait_settled()
-            mimic = Mimic(driver, args.filter, args.deadband)
+            mimic = mimic_type(driver, args.filter, args.deadband)
             mimic.sent = {f: OPEN for f in ROBOT_FINGERS}   # the hand is now open
         else:
-            mimic = Mimic(None, args.filter, args.deadband)
+            mimic = mimic_type(None, args.filter, args.deadband)
         print("running: q / Esc in the window (or Ctrl+C here) to stop")
         t_start = time.perf_counter()
         while True:
@@ -133,12 +148,8 @@ def main():
             if r is None:
                 raise RuntimeError("camera returned no frame")
             frames += 1
-            raw = None
-            if r.right is not None:
-                h, w = r.frame.shape[:2]
-                raw = calib.robot_curls(finger_distances(r.right, w, h), clip=False)
-            state = mimic.step(raw, r.t_capture)
-            if args.dry_run and raw is not None:
+            state = mimic.step_frame(r, calib)
+            if args.dry_run and r.right is not None and mimic.targets:
                 print(" | ".join(f"{f} {t1:6.1f} {t2:6.1f}" for f, (t1, t2) in mimic.targets.items()))
             lines = [("DRY RUN" if args.dry_run else "ROBOT") + f": {state}", *target_lines(mimic.targets, mimic.sent)]
             img = draw_curls(draw(r, lines), mimic.curls, f"curl ({args.filter})")
