@@ -21,8 +21,8 @@ def trial_order(pairs):
             yield pair, condition
 
 
-def grasp_curls(condition):
-    return {finger: THUMB_SETTINGS[condition] if finger == "thumb" else FINGER_CURL
+def grasp_curls(condition, finger_curl):
+    return {finger: THUMB_SETTINGS[condition] if finger == "thumb" else finger_curl
             for finger in FINGERS}
 
 
@@ -41,10 +41,11 @@ def open_for_trial(hand):
         raise RuntimeError("The hand did not reach the open pose. Check for an obstruction.")
 
 
-def run_live(port, object_name, pairs):
+def run_live(port, object_name, pairs, finger_curl):
     from hand_driver import HandDriver
 
     print(f"Object: {object_name}. Keep the hand fixed over a tray. Use a lightweight, soft object.")
+    print(f"Index, middle and ring curl: {finger_curl:.2f} in both conditions.")
     print("Use the same placement every trial. Keep fingers clear and move the support by its handle.")
     tallies = {condition: dict.fromkeys(OUTCOMES.values(), 0) for condition in THUMB_SETTINGS}
     log_path = LOG_DIR / f"grasp_test_{datetime.now():%Y%m%d_%H%M%S_%f}.csv"
@@ -64,13 +65,13 @@ def run_live(port, object_name, pairs):
                     print("Trial skipped before motion.")
                     outcome = "skipped"
                 else:
-                    hand.set_curls(grasp_curls(condition))
+                    hand.set_curls(grasp_curls(condition, finger_curl))
                     print(f"Withdraw the support by its handle and observe for {OBSERVE_SECONDS} seconds.", flush=True)
                     time.sleep(OBSERVE_SECONDS)
                     open_for_trial(hand)
                     answer = score_trial()
                     outcome = "skipped" if answer == "q" else OUTCOMES[answer]
-                writer.writerow((pair, condition, object_name, THUMB_SETTINGS[condition], FINGER_CURL,
+                writer.writerow((pair, condition, object_name, THUMB_SETTINGS[condition], finger_curl,
                                  OBSERVE_SECONDS, outcome))
                 stream.flush()
                 tallies[condition][outcome] += 1
@@ -91,14 +92,18 @@ def main():
     parser.add_argument("--port", help="robot serial port, e.g. COM4")
     parser.add_argument("--object", default="foam ball", dest="object_name", help="object label for the CSV")
     parser.add_argument("--pairs", default=3, type=int, help="trials per thumb setting (default: 3)")
+    parser.add_argument("--finger-curl", default=FINGER_CURL, type=float,
+                        help="index, middle and ring target on the 0–1 curl scale (default: 0.60)")
     args = parser.parse_args()
     if args.pairs < 1:
         parser.error("--pairs must be at least 1")
+    if not 0.0 <= args.finger_curl <= 1.0:
+        parser.error("--finger-curl must be between 0 and 1")
     if args.live:
-        run_live(args.port, args.object_name, args.pairs)
+        run_live(args.port, args.object_name, args.pairs, args.finger_curl)
     else:
         for pair, condition in trial_order(args.pairs):
-            print(f"Pair {pair}, condition {condition}: {grasp_curls(condition)}")
+            print(f"Pair {pair}, condition {condition}: {grasp_curls(condition, args.finger_curl)}")
     return 0
 
 

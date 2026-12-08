@@ -69,3 +69,4 @@ thumb curl settings while keeping the other finger targets fixed. Keep the hand 
 start each trial from the same supported object placement, and record held, slipped, or missed
 after the hand releases. The CSV in `hand_mimic/logs/` contains operator scores and commanded
 curl settings. Run without `--live` to preview the trial order without moving the hand.
+Use `--finger-curl 0.75` to try a tighter finger position for a small object.
