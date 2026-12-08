@@ -161,7 +161,10 @@ class Settings:
     stable_frames: int = 3        # same gesture this many frames in a row = locked
     rock_confirm: float = 0.25    # rock only counts at/after SHOOT + this (D2; ch. 3: p95 of paper/
                                   # scissors lock = 172 ms; 150-250 ms all 59/60, 0 wrong; 250 chosen)
-    robot_lead: float = 0.0       # fair: start the throw this early so it lands at SHOOT (ch. 2)
+    fair_throw: str = "lock"      # fair: when the robot shows its (sealed) choice. "lock" = when my throw
+                                  # locks, like rigged (D3 changed after live run 1: the robot moved
+                                  # 249 ms before SHOOT and I could see it); "shoot" = land at SHOOT
+    robot_lead: float = 0.0       # fair_throw "shoot" only: start the throw this early (ch. 2)
     hold_fist: float = 1.0        # hold rock this long in READY to start (D1)
     result_min: float = 1.5       # result on screen at least this long (D1)
     match_over_min: float = 3.0   # match-over screen at least this long
@@ -208,6 +211,14 @@ class Round:
         self.state, self.t_state = state, t
 
     @property
+    def match_decided(self):
+        return max(self.score["user"], self.score["robot"]) >= self.s.first_to
+
+    def _new_match(self):
+        self.score = {"user": 0, "robot": 0, "tie": 0}
+        self.match_winner = None
+
+    @property
     def armed(self):
         """May a fist hold start the next round? False right after I threw rock (D1)."""
         return self._armed
@@ -243,11 +254,14 @@ class Round:
             self.current.t_throw_cmd = t
             self._pending_throw = None
 
-        # 5 s without a hand -> IDLE (any state except IDLE)
+        # 5 s without a hand -> IDLE (any state except IDLE). An unfinished match keeps its score;
+        # a finished one (someone reached first_to) is reset, so no round is added to it.
         if self.state != IDLE and not hand and self.last_hand_t is not None \
                 and t - self.last_hand_t >= self.s.idle_after:
             if self.state in (COUNTDOWN, THROW_WINDOW):
                 self._finish_again(t, "hand lost")
+            if self.match_decided:
+                self._new_match()
             self._go(IDLE, t)
             self._pending_throw = None
             acts.append(Action("open"))
@@ -291,7 +305,8 @@ class Round:
                           robot_planned=planned)
         if planned is not None:
             rec.t_chosen = t
-            self._pending_throw = (max(t, rec.t_shoot - self.s.robot_lead), planned)
+            if self.s.fair_throw == "shoot":
+                self._pending_throw = (max(t, rec.t_shoot - self.s.robot_lead), planned)
         self.current = rec
         self._run_gesture, self._run_len = None, 0
         self._fist_since = None
@@ -352,8 +367,11 @@ class Round:
             rec.robot = answer
             rec.t_throw_cmd = t
             acts.append(Action("throw", answer))
-        else:                               # fair: the choice made at countdown start
-            rec.robot = rec.robot_planned
+        else:                               # fair: the choice made (and sealed) at countdown start;
+            rec.robot = rec.robot_planned   # my throw only decides WHEN it is shown, never WHICH
+            if self.s.fair_throw == "lock":
+                rec.t_throw_cmd = t
+                acts.append(Action("throw", rec.robot))
         rec.commitment = self.strategy.reveal(rec.commitment)
         rec.outcome = winner(user, rec.robot)
         rec.scored = True
@@ -379,7 +397,7 @@ class Round:
             self._armed = True
         if t - self.t_state < self.s.result_min:
             return []
-        if max(self.score["user"], self.score["robot"]) >= self.s.first_to:
+        if self.match_decided:
             self.match_winner = "user" if self.score["user"] > self.score["robot"] else "robot"
             self._go(MATCH_OVER, t)
             self._armed = False             # new match only after my hand leaves rock (or Space)
@@ -390,7 +408,6 @@ class Round:
         if gesture is not None and gesture not in ("rock", UNCLEAR):
             self._armed = True
         if t - self.t_state >= self.s.match_over_min and (self._armed or start):
-            self.score = {"user": 0, "robot": 0, "tie": 0}
-            self.match_winner = None
+            self._new_match()
             return self._enter_ready(t, armed=True)
         return []

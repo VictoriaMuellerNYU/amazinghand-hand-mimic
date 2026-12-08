@@ -1,0 +1,4 @@
+n,mode,dry_run,t_countdown,t_shoot,t_chosen_ms,chosen_before_window,commit,nonce,verified,robot_planned,user,lock_ms,robot,throw_cmd_ms,outcome,reason,scored,score_user,score_robot,score_tie
+1,rigged,1,1004469.311,1004471.411,,,,,,,scissors,132,rock,132,robot,,1,0,1,0
+2,rigged,1,1004474.409,1004476.509,,,,,,,paper,32,scissors,32,robot,,1,0,2,0
+3,rigged,1,1004479.141,1004481.241,,,,,,,rock,299,paper,299,robot,,1,0,3,0

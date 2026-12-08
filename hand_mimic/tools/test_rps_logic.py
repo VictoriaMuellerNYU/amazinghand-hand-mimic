@@ -142,13 +142,33 @@ def test_fair():
           and len(c.digest) == 64 and len(c.nonce) == 32, "(64-hex SHA-256, 128-bit nonce)")
     check("commit_hash is deterministic", commit_hash("rock", "ab") == commit_hash("rock", "ab"))
 
-    # robot throw is sent at SHOOT - robot_lead
-    sim = Sim(FairStrategy(), Settings(robot_lead=0.2))
+    # D3 (after live run 1): the fair throw is shown when my throw locks, and it is the sealed choice
+    ok_all, info = True, []
+    for user in GESTURES * 3:
+        sim = Sim(FairStrategy())
+        sim.step("paper")
+        rec = sim.play_round(throw_at(user, 0.0))
+        thr = [(t, a.arg) for t, a in sim.actions if a.kind == "throw"]
+        ok = (len(thr) == 1 and thr[0][0] == rec.t_lock and thr[0][1] == rec.robot_planned == rec.robot
+              and rec.t_throw_cmd == rec.t_lock and verify_commit(rec.commitment.digest, rec.robot,
+                                                                  rec.commitment.nonce))
+        ok_all &= ok
+        info.append(f"{user}->{rec.robot}")
+    check("fair (default): no robot move before my throw locks; it then shows the committed choice",
+          ok_all, f"({', '.join(info)})")
+    sim = Sim(FairStrategy())
+    sim.step("paper")
+    rec = sim.play_round(lambda dt: "rock" if dt < 0 else "unclear")   # fist, then no clear throw
+    check("fair, no throw -> 'again' and the robot never moves", rec.outcome == "again"
+          and not any(a.kind == "throw" for _, a in sim.actions), f"({rec.reason})")
+
+    # old D3 option: robot throw is sent at SHOOT - robot_lead
+    sim = Sim(FairStrategy(), Settings(robot_lead=0.2, fair_throw="shoot"))
     sim.step("paper")
     rec = sim.play_round(throw_at("paper", 0.0))
     t_throw = [t for t, a in sim.actions if a.kind == "throw"]
     lag = t_throw[0] - (rec.t_shoot - 0.2) if t_throw else None
-    check("fair throw sent at SHOOT - robot_lead (within 1 frame)", t_throw and 0 <= lag < DT + 1e-9,
+    check("fair_throw='shoot': throw sent at SHOOT - robot_lead (within 1 frame)", t_throw and 0 <= lag < DT + 1e-9,
           f"(lag {lag * 1000:.1f} ms)" if lag is not None else "(no throw action)")
 
     # distribution of 30 000 choices
@@ -253,6 +273,38 @@ def test_state_machine():
     sim.run(3.5, lambda t: "paper")
     check("new match after the match-over screen: score reset, READY",
           sim.r.state == READY and sim.r.score == {"user": 0, "robot": 0, "tie": 0})
+
+    # finished match, then hand away 5 s -> IDLE -> back: new match, not a 4th point (checkpoint 4 bug)
+    sim = Sim(RiggedStrategy())
+    sim.step("paper")
+    for _ in range(3):
+        sim.to_ready()
+        sim.play_round(throw_at("paper", 0.0))
+    sim.run(5.6, lambda t: "rock")      # result screen + 4 s MATCH_OVER, hand in view but a fist the
+                                        # whole time (as in my log), so no new match starts
+    s_over = sim.r.state
+    sim.run(5.2, lambda t: None)
+    s_away = sim.r.state
+    sim.run(0.2, lambda t: "paper")
+    check("match over (fist held) -> hand away 5 s -> IDLE -> hand back: score reset to 0:0, READY",
+          s_over == MATCH_OVER and s_away == IDLE and sim.r.state == READY
+          and sim.r.score == {"user": 0, "robot": 0, "tie": 0}, f"({s_over} -> {s_away} -> {sim.r.state}, {sim.r.score})")
+    # same during the result screen of the deciding round
+    sim = Sim(RiggedStrategy())
+    sim.step("paper")
+    for _ in range(3):
+        sim.to_ready()
+        sim.play_round(throw_at("paper", 0.0))
+    sim.run(5.2, lambda t: None)
+    check("deciding round's result -> hand away 5 s -> IDLE: score reset", sim.r.state == IDLE
+          and sim.r.score == {"user": 0, "robot": 0, "tie": 0})
+    # unfinished match keeps its score through IDLE
+    sim = Sim(RiggedStrategy())
+    sim.step("paper")
+    sim.play_round(throw_at("paper", 0.0))
+    sim.run(5.2, lambda t: None)
+    sim.run(0.2, lambda t: "paper")
+    check("unfinished match (0:1) keeps its score through IDLE", sim.r.score["robot"] == 1 and sim.r.state == READY)
 
     # 5 s without hand -> IDLE + open
     sim = Sim(FairStrategy())
@@ -377,8 +429,87 @@ def test_pose_mover():
           not m0.busy and len(d0.calls) == 2))(PoseMover(d0 := RecDriver(), 0.0))[-1])
 
 
+def test_action_player():
+    from rps_logic import Action
+    from rps_poses import POSES, PUMP_AMPLITUDE, ActionPlayer, VirtualHand
+    vh = VirtualHand()
+    p = ActionPlayer(vh, beat=0.7, clock=lambda: 0.0)
+    p.handle(Action("ready"), t=0.0)
+    check("ready -> rock at speed 3", vh.pose_name() == "rock" and vh.speed == 3)
+    p.handle(Action("pump", 0), t=1.0)
+    check(f"pump -> fist loosened to {1 - PUMP_AMPLITUDE:.1f} at speed 3",
+          vh.pose_name() == "pump" and abs(vh.curls["index"] - (1 - PUMP_AMPLITUDE)) < 1e-9 and vh.speed == 3)
+    p.update(t=1.34)
+    early = vh.pose_name()
+    p.update(t=1.351)
+    check("pump closes back to rock after beat/2 (0.35 s), not before", early == "pump" and vh.pose_name() == "rock")
+    p.handle(Action("pump", 1), t=2.0)
+    p.handle(Action("throw", "paper"), t=2.1)
+    p.update(t=3.0)
+    check("throw cancels a pending pump close; throw at speed 7",
+          vh.pose_name() == "paper" and vh.speed == 7 and p.last_throw == (2.1, "paper"))
+    p.handle(Action("open"), t=4.0)
+    check("open -> paper at speed 3", vh.pose_name() == "paper" and vh.speed == 3)
+    # a full simulated round drives the player without errors and ends in the robot's throw
+    sim = Sim(RiggedStrategy())
+    vh2 = VirtualHand()
+    p2 = ActionPlayer(vh2, beat=sim.r.s.beat)
+    sim.step("paper")
+    for t, a in sim.actions:
+        p2.handle(a, t)
+    n = len(sim.actions)
+    rec = sim.play_round(throw_at("scissors", 0.0))
+    for t, a in sim.actions[n:]:
+        p2.handle(a, t)
+        p2.update(t)
+    check("rigged round: ready, 3 pumps, throw rock -> virtual hand shows rock",
+          [a.kind for _, a in sim.actions] == ["ready", "pump", "pump", "pump", "throw"] and vh2.pose_name() == "rock",
+          f"({[a.kind for _, a in sim.actions]})")
+
+
+
+def test_live_hand():
+    from rps_poses import POSES, LiveHand, PoseMover
+
+    class Rec:                      # stands in for HandDriver: records set_curls calls
+        def __init__(self):
+            self.calls = []
+
+        def set_curls(self, curls, speed):
+            self.calls.append((dict(curls), speed))
+            return curls
+
+    d = Rec()
+    now = [5.0]
+    lh = LiveHand(PoseMover(d, clock=lambda: now[0]), clock=lambda: now[0])
+    lh.set_curls(POSES["paper"], 3, t=5.0)
+    check("live: command goes through PoseMover to the driver; t_write and pose kept for the screen",
+          d.calls == [(POSES["paper"], 3)] and lh.t_write == 5.0 and lh.pose_name() == "paper")
+    now[0] = 6.0
+    lh.set_curls(POSES["rock"], 7, t=6.0)       # thumb + index close at speed 7 -> staggered
+    late_waiting = lh.m.busy
+    lh.update(6.05)
+    mid = len(d.calls)
+    lh.update(6.1)
+    check("live: paper -> rock at speed 7 keeps the checkpoint-2 stagger (index/middle/ring 100 ms later)",
+          late_waiting and mid == 2 and len(d.calls) == 3 and set(d.calls[2][0]) == {"index", "middle", "ring"}
+          and lh.pose_name() == "rock", f"({d.calls})")
+    import rps_game
+    tg = rps_game.pose_targets("scissors")
+    check("pose_targets(scissors): index/middle open (-35/35), ring/thumb closed (90/-90)",
+          tg == {1: -35.0, 2: 35.0, 3: -35.0, 4: 35.0, 5: 90.0, 6: -90.0, 7: 90.0, 8: -90.0}, f"({tg})")
+    w = rps_game.ReachWatch(1.0, "paper", {i: 0.0 for i in range(1, 9)})
+    w.feed(1.04, {i: 1.0 for i in range(1, 9)})
+    w.feed(1.08, {i: (-20.0 if i % 2 else 20.0) for i in range(1, 9)})
+    w.feed(1.12, {i: (-31.0 if i % 2 else 31.0) for i in range(1, 9)})
+    w.feed(1.16, {i: (-34.0 if i % 2 else 34.0) for i in range(1, 9)})
+    check("ReachWatch: start = first read > 2 deg moved, reached = first read all within 5 deg",
+          w.t_start == 1.08 and w.t_reached == 1.12, f"({w.t_start}, {w.t_reached})")
+
+
 def main():
-    for t in (test_winner, test_classifier, test_fair, test_rigged, test_state_machine, test_pose_mover):
+    for t in (test_winner, test_classifier, test_fair, test_rigged, test_state_machine, test_pose_mover,
+              test_action_player, test_live_hand):
         print(f"\n--- {t.__name__}")
         t()
     print(f"\n{sum(results)} / {len(results)} pass")

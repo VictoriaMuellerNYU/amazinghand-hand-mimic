@@ -128,3 +128,101 @@ class PoseMover:
 
     def pump(self, amplitude, speed=SAFE_SPEED, t=None):
         return self.set_curls(pump_curls(amplitude), speed, t)
+
+
+# ---------------------------------------------------------------- game actions -> pose commands
+READY_SPEED = 3          # ready (go to rock), pump, open: always speed 3 (ground rules)
+THROW_SPEED = 7          # the robot's throw (checkpoint 2: rock->paper 376 ms, rock->scissors 367 ms)
+
+
+class VirtualHand:
+    """Stand-in for PoseMover in --dry-run: same set_curls / update interface, moves nothing.
+    Remembers the last commanded curls so the screen can draw the robot."""
+
+    def __init__(self):
+        self.curls = {f: 0.0 for f in ROBOT_FINGERS}   # starts open
+        self.speed = None
+        self.log = []                                  # (t, curls, speed)
+
+    def set_curls(self, curls, speed=SAFE_SPEED, t=None):
+        self.curls.update(curls)
+        self.speed = speed
+        self.log.append((t, dict(curls), speed))
+        return curls
+
+    def update(self, t=None):
+        return False
+
+    def pose_name(self):
+        for name, c in POSES.items():
+            if all(abs(self.curls[f] - c[f]) < 1e-6 for f in ROBOT_FINGERS):
+                return name
+        return "pump" if all(0 < self.curls[f] < 1 for f in ROBOT_FINGERS) else "?"
+
+
+class LiveHand(VirtualHand):
+    """Live backend for ActionPlayer: every command goes PoseMover -> HandDriver (the only code that
+    writes to the servos); like VirtualHand it remembers the commanded curls for the screen."""
+
+    def __init__(self, mover, clock=None):
+        import time
+        super().__init__()
+        self.m = mover
+        self.clock = clock or time.perf_counter
+        self.t_write = None          # clock right after the last command was written
+
+    def set_curls(self, curls, speed=SAFE_SPEED, t=None):
+        sent = self.m.set_curls(curls, speed, t)
+        self.t_write = self.clock()
+        super().set_curls(curls, speed, t)
+        return sent
+
+    def update(self, t=None):
+        return self.m.update(t)
+
+
+class ActionPlayer:
+    """Turns rps_logic actions into pose commands on a backend (PoseMover live, VirtualHand dry).
+    Non-blocking: call handle() for every action and update() every frame.
+      ready        -> rock at READY_SPEED
+      pump k       -> loosen to PUMP_AMPLITUDE now, back to rock `pump_down` s later (READY_SPEED)
+      throw g      -> pose g at throw_speed (cancels a pending pump close)
+      open         -> paper at READY_SPEED
+    """
+
+    def __init__(self, backend, beat=0.7, pump_amplitude=PUMP_AMPLITUDE, pump_down=None,
+                 throw_speed=THROW_SPEED, clock=None):
+        import time
+        self.b = backend
+        self.pump_amplitude = pump_amplitude
+        self.pump_down = beat / 2 if pump_down is None else pump_down
+        self.throw_speed = throw_speed
+        self.clock = clock or time.perf_counter
+        self._close_at = None
+        self.last_throw = None      # (t, gesture)
+
+    def handle(self, action, t=None):
+        t = self.clock() if t is None else t
+        kind = action.kind
+        if kind == "ready":
+            self._close_at = None
+            self.b.set_curls(POSES["rock"], READY_SPEED, t)
+        elif kind == "pump":
+            self.b.set_curls(pump_curls(self.pump_amplitude), READY_SPEED, t)
+            self._close_at = t + self.pump_down
+        elif kind == "throw":
+            self._close_at = None
+            self.b.set_curls(POSES[action.arg], self.throw_speed, t)
+            self.last_throw = (t, action.arg)
+        elif kind == "open":
+            self._close_at = None
+            self.b.set_curls(POSES["paper"], READY_SPEED, t)
+        else:
+            raise ValueError(f"unknown action {kind!r}")
+
+    def update(self, t=None):
+        t = self.clock() if t is None else t
+        if self._close_at is not None and t >= self._close_at:
+            self._close_at = None
+            self.b.set_curls(POSES["rock"], READY_SPEED, t)
+        self.b.update(t)
