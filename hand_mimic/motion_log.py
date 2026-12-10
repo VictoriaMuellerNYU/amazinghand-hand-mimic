@@ -1,4 +1,4 @@
-"""Record how ONE finger moves after a command, and measure the move (TASK_PRELIM_UPDATE U0).
+"""Record finger motion after a command and measure the move (TASK_PRELIM_UPDATE U0).
 
 record_move() sends one command through HandDriver.set_curl (clamping, speed limit, first-move
 confirmation and safe stop all stay in hand_driver.py), then reads back only that finger's 2 servos
@@ -73,6 +73,40 @@ def _still(recent):
     t1 = [x[1] for x in recent]
     t2 = [x[2] for x in recent]
     return max(t1) - min(t1) < STILL_DEG and max(t2) - min(t2) < STILL_DEG
+
+
+def record_group_move(hand, mover, fingers, target_curl, speed, duration_s=4.0, clock=time.perf_counter):
+    """Send one group command and sample the selected fingers on a shared time axis."""
+    ids = tuple(sid for finger in fingers for sid in FINGERS[finger])
+    targets = dict(zip(ids, curl_to_angles(target_curl) * len(fingers)))
+    samples = {finger: [] for finger in fingers}
+    reference = None
+    still_since = None
+    moved = False
+    t0 = clock()
+    mover.set_curls(dict.fromkeys(fingers, target_curl), speed, t=t0)
+    while True:
+        mover.update(clock())
+        angles = hand.read_servos(ids)
+        elapsed = clock() - t0
+        for finger in fingers:
+            first, second = FINGERS[finger]
+            if angles[first] is not None and angles[second] is not None:
+                samples[finger].append((elapsed * 1000, angles[first], angles[second]))
+        if elapsed >= duration_s:
+            break
+        if mover.busy or any(angles[sid] is None for sid in ids):
+            reference = None
+            continue
+        if reference is None or max(abs(angles[sid] - reference[sid]) for sid in ids) >= STILL_DEG:
+            moved = moved or reference is not None
+            reference, still_since = angles, elapsed
+        within = all(abs(angles[sid] - targets[sid]) <= TOL for sid in ids)
+        if within and elapsed - still_since >= STILL_S:
+            break
+        if moved and not within and elapsed - still_since >= STUCK_S:
+            break
+    return samples
 
 
 def metrics(samples, start, target, target2=None):

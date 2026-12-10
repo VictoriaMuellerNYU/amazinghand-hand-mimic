@@ -19,8 +19,8 @@ Safety (all of it in hand_driver.py / rps_poses.py, nothing new here):
   The speed comparison asks for a click ("Continue: speed 7") before its speed-7 moves.
 
 Servo reads happen in a matplotlib timer (50 Hz) in the main thread; the serial controller is never
-used from a second thread. The speed comparison uses motion_log.record_move (1 ms samples) and
-blocks the window for one move at a time (<= ~2.3 s at speed 1).
+used from a second thread. The speed comparison samples the selected servos on a shared time axis
+and blocks the window for one move at a time (at most 4 s).
 
 Logs (hand_mimic/logs/):
   control_ui_<time>.csv           every timer tick: t, command, speed, 8 read-back angles, 8 targets
@@ -41,12 +41,13 @@ import matplotlib
 if "--headless" in sys.argv:
     matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.widgets import Button, RadioButtons  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hand_config import FINGERS, SAFE_SPEED, SERVO_IDS  # noqa: E402
 from hand_driver import HandDriver, curl_to_angles  # noqa: E402
-from motion_log import TOL, record_move  # noqa: E402
+from motion_log import TOL, record_group_move  # noqa: E402
 from rps_poses import POSES, ROBOT_FINGERS, PoseMover  # noqa: E402
 
 LOG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs")
@@ -65,6 +66,7 @@ POSE_CURLS = {
 NEW_POSES = {"half"}         # not in rps_poses.POSES: speed 3 first
 # ordinal blue ramp (same as plot_speed.py); theta1 / theta2 in the live plot: blue / orange
 RAMP = {1: "#84b9f3", 3: "#338ced", 5: "#1b64be", 7: "#0e3d7e"}
+FINGER_STYLES = dict(zip(FINGERS, ("-", "--", "-.", ":")))
 C_TH1, C_TH2 = "#2370cd", "#e8710a"
 INK, INK_2, GRID, OFF = "#1f1f1f", "#5c5c5c", "#e6e6e6", "#d9d9d9"
 BTN, BTN_HOVER = "#f2f2f2", "#dce9fb"
@@ -88,7 +90,7 @@ class ControlUI:
         self.draw_times = deque()    # times of live-plot updates (updates/s)
         self.cmd_rows = []
         self.bg = None
-        self.compare_data = {}       # (speed, direction) -> samples
+        self.compare_data = {}       # (speed, direction, finger) -> samples
         self._open_logs()
         self._build()
 
@@ -253,26 +255,39 @@ class ControlUI:
     def on_save(self):
         os.makedirs(FIG_DIR, exist_ok=True)
         path = os.path.join(FIG_DIR, f"ui_{time.strftime('%Y%m%d_%H%M%S')}.png")
-        # blitted artists are 'animated' and are left out of savefig: show them for the save
-        arts = (self.l1, self.l2, self.t1, self.t2, self.info)
-        for a in arts:
-            a.set_animated(False)
-        self.fig.savefig(path, dpi=150)
-        for a in arts:
-            a.set_animated(True)
+        self.save_figure(path)
         self.say(f"saved {os.path.relpath(path, os.path.dirname(LOG_DIR))}")
-        self.fig.canvas.draw_idle()
         return path
 
+    def save_figure(self, path):
+        # blitted artists are 'animated' and are left out of savefig: show them for the save
+        arts = (self.l1, self.l2, self.t1, self.t2, self.info)
+        animated = [artist.get_animated() for artist in arts]
+        try:
+            for artist in arts:
+                artist.set_animated(False)
+            self.fig.savefig(path, dpi=150)
+        finally:
+            for artist, was_animated in zip(arts, animated):
+                artist.set_animated(was_animated)
+            self.fig.canvas.draw_idle()
+
     # ------------------------------------------------------------------ speed comparison
+    def comparison_fingers(self):
+        return (self.finger,)
+
     def on_compare(self):
         if self.compare and self.compare.get("await7"):
             self.compare["await7"] = False
             self.buttons["compare"].label.set_text("Speed comparison")
-            self.say(f"speed 7 on the {self.compare['finger']} ...")
+            self.say(f"speed 7 on {', '.join(self.compare['fingers'])} ...")
             self._set_enabled(False)
             return
         if self.busy or self.compare:
+            return
+        fingers = self.comparison_fingers()
+        if not fingers:
+            self.say("Select at least one finger for Speed comparison.")
             return
         # start from an open hand (no finger in the way), at speed 3
         self.mover.set_curls(POSE_CURLS["open"], SAFE_SPEED)
@@ -281,7 +296,7 @@ class ControlUI:
                      "ref": None, "draws0": len(self.draw_times)}
         self.pose_name = "open"
         steps = [(sp, d, c) for sp in self.speeds for d, c in (("close", 1.0), ("open", 0.0))]
-        self.compare = {"finger": self.finger, "steps": steps, "await7": False}
+        self.compare = {"fingers": fingers, "steps": steps, "await7": False}
         self.compare_data = {}
         if self.f_cmp is None:
             self.f_cmp = open(self.log_base + "_compare.csv", "w", newline="")
@@ -291,18 +306,17 @@ class ControlUI:
         self.compare_run = getattr(self, "compare_run", 0) + 1
         self._redraw_compare()
         self._set_enabled(False)
-        self.say(f"speed comparison on the {self.finger}: opening the hand first (speed 3) ...")
+        self.say(f"speed comparison on {', '.join(fingers)}: opening the hand first (speed 3) ...")
 
     def _compare_step(self):
-        """One move of the comparison (blocking, <= ~2.3 s). Called from tick when idle."""
+        """Record one group move. Called from the timer when idle."""
         c = self.compare
         if c["await7"]:
             return
         if not c["steps"]:
             self.compare = None
-            self.mover.curls[c["finger"]] = 0.0
             self._set_enabled(True)
-            self.say(f"speed comparison done ({c['finger']}), samples in the _compare.csv log")
+            self.say(f"speed comparison done ({', '.join(c['fingers'])}), samples in the _compare.csv log")
             return
         sp, direction, curl = c["steps"][0]
         if sp == 7 and not c.get("asked7"):
@@ -312,14 +326,16 @@ class ControlUI:
             self.say("speed 7 next, watch the finger: click 'Continue: speed 7'")
             return
         c["steps"].pop(0)
-        self.pose_name = f"{c['finger']} {direction} (comparison)"
-        samples = record_move(self.hand, c["finger"], curl, sp, duration_s=4.0, clock=self.clock)
-        self.mover.curls[c["finger"]] = curl     # record_move sent it directly through the driver
+        fingers = c["fingers"]
+        self.pose_name = f"{', '.join(fingers)} {direction} (comparison)"
+        group = record_group_move(self.hand, self.mover, fingers, curl, sp, clock=self.clock)
         tgt = curl_to_angles(curl)
-        for t, a1, a2 in samples:
-            self.w_cmp.writerow([sp, self.compare_run, direction, f"{t:.2f}", f"{a1:.3f}", f"{a2:.3f}",
-                                 tgt[0], tgt[1], c["finger"]])
-        self.compare_data[(sp, direction)] = samples
+        for finger, samples in group.items():
+            for t, a1, a2 in samples:
+                self.w_cmp.writerow([sp, self.compare_run, direction, f"{t:.2f}", f"{a1:.3f}", f"{a2:.3f}",
+                                     tgt[0], tgt[1], finger])
+            self.compare_data[(sp, direction, finger)] = samples
+        self.f_cmp.flush()
         self._redraw_compare()
         self.fig.canvas.draw_idle()
 
@@ -330,18 +346,26 @@ class ControlUI:
             tgt = curl_to_angles(1.0 if direction == "close" else 0.0)[0]
             c.axhline(tgt, color=INK_2, lw=0.8, ls=(0, (4, 3)), zorder=0)
             t_end = 500
-            for sp in self.speeds:
-                s = self.compare_data.get((sp, direction))
-                if not s:
+            plotted_speeds, plotted_fingers = set(), set()
+            for (sp, move, finger), samples in self.compare_data.items():
+                if move != direction or not samples:
                     continue
-                c.plot([x[0] for x in s], [x[1] for x in s], color=self.speed_colors[sp], lw=2, label=f"speed {sp}")
-                t_end = max(t_end, s[-1][0])
+                c.plot([x[0] for x in samples], [x[1] for x in samples],
+                       color=self.speed_colors[sp], ls=FINGER_STYLES[finger], lw=2)
+                plotted_speeds.add(sp)
+                plotted_fingers.add(finger)
+                t_end = max(t_end, samples[-1][0])
             c.set_xlim(0, t_end)
             if c.get_legend():
                 c.get_legend().remove()
-            if any(k[1] == direction for k in self.compare_data):
-                c.legend(loc="lower right" if direction == "close" else "upper right",
-                         frameon=False, fontsize=8)
+            if plotted_speeds:
+                handles = [Line2D([], [], color=self.speed_colors[sp], label=f"speed {sp}")
+                           for sp in self.speeds if sp in plotted_speeds]
+                if len(plotted_fingers) > 1:
+                    handles.extend(Line2D([], [], color=INK_2, ls=FINGER_STYLES[f], label=f)
+                                   for f in FINGERS if f in plotted_fingers)
+                c.legend(handles=handles, loc="lower right" if direction == "close" else "upper right",
+                         frameon=False, fontsize=8, ncol=2)
 
     # ------------------------------------------------------------------ timer
     def buf_trim(self, now=None):

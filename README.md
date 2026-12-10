@@ -74,7 +74,10 @@ Use `--finger-curl 0.75` to try a tighter finger position for a small object.
 ## Angle Control UI
 
 Run `python hand_mimic/control_ui_angles.py --port COM4` in the project’s Python environment.
-Enter a speed from 1 to 4 and click its Go button. Check the fingers you want to move, enter a
-curl angle from −35° (open) to 90° (closed), and click the angle Go button to move those fingers.
+Enter a speed from 1 to 4, check the fingers you want to move, and enter a curl angle from
+−35° (open) to 90° (closed). Click Go or press Enter to move the checked fingers.
 The pose buttons and live angle plots are also available. Use `--dry-run` to practice with
 simulated servos. Press Q or Esc or close the window to open the hand and release torque.
+Speed comparison opens the hand, then runs a close/open trial at each speed from 1 to 4 for all
+checked fingers together. The plots and CSV identify each finger separately.
+Click **Save PNG + CSV** to export the current plots and session data to a folder you choose.
