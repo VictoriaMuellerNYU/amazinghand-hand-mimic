@@ -37,6 +37,14 @@ while the safe stop is still running.
 
 Power: **5 V only**. If a servo buzzes or gets warm, unplug the 5 V supply.
 
+## Live Hand Mimic
+
+Run `python hand_mimic/camera_hand.py --port COM4` with the existing open-hand and fist calibration.
+Hold your right hand open and still until sideways tracking is ready. Bend your fingers or move
+them sideways at the knuckle. Each robot finger follows its matching finger. The camera view shows
+the sideways change in degrees. Press N to set a new neutral pose, or Q or Esc to exit.
+Use `--dry-run` to view the targets without moving the hand or `--curl-only` for curl tracking alone.
+
 ## Simon Says
 
 Use the existing webcam calibration, or record your open hand and fist with `tracker.py` first.
