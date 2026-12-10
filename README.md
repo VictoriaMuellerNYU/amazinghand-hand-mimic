@@ -70,3 +70,11 @@ start each trial from the same supported object placement, and record held, slip
 after the hand releases. The CSV in `hand_mimic/logs/` contains operator scores and commanded
 curl settings. Run without `--live` to preview the trial order without moving the hand.
 Use `--finger-curl 0.75` to try a tighter finger position for a small object.
+
+## Angle Control UI
+
+Run `python hand_mimic/control_ui_angles.py --port COM4` in the project’s Python environment.
+Enter a speed from 1 to 4 and click its Go button. Check the fingers you want to move, enter a
+curl angle from −35° (open) to 90° (closed), and click the angle Go button to move those fingers.
+The pose buttons and live angle plots are also available. Use `--dry-run` to practice with
+simulated servos. Press Q or Esc or close the window to open the hand and release torque.
