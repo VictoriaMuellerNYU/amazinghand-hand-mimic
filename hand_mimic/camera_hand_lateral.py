@@ -11,7 +11,8 @@ from tracker import CurlFilter
 
 PROXIMAL_SEGMENTS = {"index": (5, 6), "middle": (9, 10), "ring": (13, 14), "thumb": (2, 3)}
 NEUTRAL_FRAMES = 15
-MAX_LATERAL_DEGREES = 10.0
+LATERAL_GAIN = 2.0
+MAX_LATERAL_DEGREES = 20.0
 
 
 def lateral_angles(world):
@@ -87,7 +88,8 @@ class LateralMimic(Mimic):
             limit = MAX_LATERAL_DEGREES * min(1.0, 2.0 * (1.0 - self.curls[finger]))
             lower = max(-limit, ANGLE_MIN - min(theta1, theta2))
             upper = min(limit, ANGLE_MAX - max(theta1, theta2))
-            shift = max(lower, min(upper, math.degrees(self.lateral.get(finger, 0.0))))
+            requested_shift = LATERAL_GAIN * math.degrees(self.lateral.get(finger, 0.0))
+            shift = max(lower, min(upper, requested_shift))
             targets[finger] = (theta1 + shift, theta2 + shift)
         return targets
 
