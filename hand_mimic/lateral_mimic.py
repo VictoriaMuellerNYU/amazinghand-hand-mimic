@@ -11,12 +11,14 @@ from tracker import CurlFilter
 SEGMENTS = {"index": (5, 6), "middle": (9, 10), "ring": (13, 14), "thumb": (2, 3)}
 NEUTRAL_FRAMES = 12
 SIDE_DEADZONE = 2.0
+MIDDLE_SIDE_DEADZONE = 0.7
+MIDDLE_OPEN_CURL = 0.12
 OPEN_CURL_BAND = 0.12
 # Positive and negative camera-angle servo endpoints, followed by degrees of
 # human movement for full travel. Index uses the demo's Nonono endpoints.
 WAG = {
     "index": ((-10, 80), (-80, 10), 15.0),
-    "middle": ((-17, 53), (-53, 17), 9.0),
+    "middle": ((-17, 53), (-53, 17), 5.0),
     "ring": ((0, 70), (-90, -4), 15.0),
     "thumb": ((-90, -4), (-4, 90), 17.0),
 }
@@ -70,10 +72,14 @@ class LateralWag:
 
     def target(self, finger, curl, base):
         angle = self.side.get(finger, 0.0)
-        if curl <= 0.03 and abs(angle) <= SIDE_DEADZONE:
+        deadzone = MIDDLE_SIDE_DEADZONE if finger == "middle" else SIDE_DEADZONE
+        if curl <= 0.03 and abs(angle) <= deadzone:
             return OPEN
         positive, negative, travel = WAG[finger]
         end = positive if angle >= 0 else negative
-        fraction = min(1.0, max(0.0, (abs(angle) - SIDE_DEADZONE) / (travel - SIDE_DEADZONE)))
-        fraction *= max(0.0, 1.0 - curl / 0.7)
+        fraction = min(1.0, max(0.0, (abs(angle) - deadzone) / (travel - deadzone)))
+        # Small curl estimates on a nearly straight middle finger should not
+        # halve the sideways command as it follows the webcam landmarks.
+        taper_start = MIDDLE_OPEN_CURL if finger == "middle" else 0.0
+        fraction *= min(1.0, max(0.0, (0.7 - curl) / (0.7 - taper_start)))
         return tuple(clamp_angle(a + fraction * (b - start)) for a, start, b in zip(base, OPEN, end))

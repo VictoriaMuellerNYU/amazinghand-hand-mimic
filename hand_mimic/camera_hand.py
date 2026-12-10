@@ -30,11 +30,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hand_config import OPEN, SAFE_SPEED  # noqa: E402
 from hand_driver import HandDriver, clamp_angle, curl_to_angles  # noqa: E402
 from exercise_motion import palm_angles  # noqa: E402
-from lateral_mimic import LateralWag, SEGMENTS  # noqa: E402
+from lateral_mimic import LateralWag, MIDDLE_SIDE_DEADZONE, SEGMENTS  # noqa: E402
 from tracker import (FILTERS, ROBOT_FINGERS, Calibration, CurlFilter, HandTracker, clip01,  # noqa: E402
                      draw, draw_curls, finger_distances)
 
 LOST_AFTER_S = 0.5
+MIDDLE_SIDE_SEND_DEGREES = 1.0
 
 
 def curls_to_targets(curls):
@@ -86,7 +87,10 @@ class Mimic:
         for f, (t1, t2) in self.targets.items():
             prev = self.sent[f]
             return_to_open = self.wag is not None and (t1, t2) == OPEN and prev != OPEN
-            if prev is None or return_to_open or max(abs(t1 - prev[0]), abs(t2 - prev[1])) >= self.deadband:
+            deadband = self.deadband
+            if self.wag is not None and f == "middle" and abs(self.wag.side.get(f, 0)) > MIDDLE_SIDE_DEADZONE:
+                deadband = min(deadband, MIDDLE_SIDE_SEND_DEGREES)
+            if prev is None or return_to_open or max(abs(t1 - prev[0]), abs(t2 - prev[1])) >= deadband:
                 changed[f] = (t1, t2)
         if changed:
             if self.driver is not None:
