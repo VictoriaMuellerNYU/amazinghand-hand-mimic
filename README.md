@@ -45,40 +45,6 @@ them sideways at the knuckle. Each robot finger follows its matching finger. The
 the sideways change in degrees. Press N to set a new neutral pose, or Q or Esc to exit.
 Use `--dry-run` to view the targets without moving the hand or `--curl-only` for curl tracking alone.
 
-## Simon Says
-
-Use the existing webcam calibration, or record your open hand and fist with `tracker.py` first.
-Run `python hand_mimic/simon_says.py` with the project’s Python environment for screen-only play.
-Add `--live --port COM4` to show the sequence with the robot on Windows, using your hand’s actual port.
-
-Press Space, watch the rock, paper, and scissors cues, then lower your hand briefly when prompted.
-Repeat the sequence with your right hand and hold each gesture until it registers. After a correct
-round, Space starts the next round with one added cue. Press Q or Esc to exit.
-
-## Hand Exercise Coach
-
-With the same open-hand and fist webcam calibration, run
-`python hand_mimic/exercise_coach.py` for guided active hand movement. Start from a relaxed
-open hand, make a loose fist, then reopen. Press E or start with `--exercise index` to practice
-index abduction and return. Start with the fingers together, move the straight index finger
-toward the thumb, then bring it back alongside the middle finger.
-
-The coach captures a fresh starting position for each set. It reports relative curl change
-for open–close and a webcam estimate in degrees for index spread. These are prototype
-feedback measures. Use `--reps` to change the demo set size or `--live --port COM4` for
-robot demonstrations. Press Space after completing a set to repeat it. Press Q or Esc to quit.
-
-Exercise reference: [Cambridge University Hospitals hand therapy active finger exercises](https://www.cuh.nhs.uk/patient-information/hand-therapy-active-finger-exercises/).
-
-## Prosthetic Grasp Bench Test
-
-Run `python hand_mimic/grasp_test.py --live --port COM4 --object "foam ball"` to compare two
-thumb curl settings while keeping the other finger targets fixed. Keep the hand fixed over a tray,
-start each trial from the same supported object placement, and record held, slipped, or missed
-after the hand releases. The CSV in `hand_mimic/logs/` contains operator scores and commanded
-curl settings. Run without `--live` to preview the trial order without moving the hand.
-Use `--finger-curl 0.75` to try a tighter finger position for a small object.
-
 ## Angle Control UI
 
 Run `python hand_mimic/control_ui_angles.py --port COM4` in the project’s Python environment.
@@ -89,3 +55,6 @@ simulated servos. Press Q or Esc or close the window to open the hand and releas
 Speed comparison opens the hand, then runs a close/open trial at each speed from 1 to 4 for all
 checked fingers together. The plots and CSV identify each finger separately.
 Click **Save PNG + CSV** to export the current plots and session data to a folder you choose.
+
+Click **Index / middle angle test** to run all 24 trials and **Save PNG + CSV** to export the plots and data.
+[COM4 hardware results](hand_mimic/results/angle_test_com4/) include both December 11 runs.

@@ -3,7 +3,7 @@
 import math
 from statistics import median
 
-from exercise_motion import palm_angles
+from palm_geometry import palm_angles
 from hand_config import OPEN
 from hand_driver import clamp_angle
 from tracker import CurlFilter

@@ -29,7 +29,7 @@ import cv2  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hand_config import OPEN, SAFE_SPEED  # noqa: E402
 from hand_driver import HandDriver, clamp_angle, curl_to_angles  # noqa: E402
-from exercise_motion import palm_angles  # noqa: E402
+from palm_geometry import palm_angles  # noqa: E402
 from lateral_mimic import LateralWag, MIDDLE_SIDE_DEADZONE, SEGMENTS  # noqa: E402
 from tracker import (FILTERS, ROBOT_FINGERS, Calibration, CurlFilter, HandTracker, clip01,  # noqa: E402
                      draw, draw_curls, finger_distances)

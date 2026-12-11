@@ -1,4 +1,4 @@
-"""Palm-plane motion estimates for the exercise coach."""
+"""Palm-plane motion estimates for webcam hand mimic."""
 
 import math
 
@@ -34,10 +34,3 @@ def palm_angles(world, segments, min_forward_ratio=0.0):
                 and (not min_forward_ratio or along > min_forward_ratio * length)):
             angles[key] = math.degrees(math.atan2(across, along))
     return angles
-
-
-def index_spread(world):
-    """Estimate index spread toward the thumb relative to the middle finger."""
-    angles = palm_angles(world, {"index": (5, 6), "middle": (9, 10)}, min_forward_ratio=0.5)
-    if "index" in angles and "middle" in angles:
-        return angles["index"] - angles["middle"]
