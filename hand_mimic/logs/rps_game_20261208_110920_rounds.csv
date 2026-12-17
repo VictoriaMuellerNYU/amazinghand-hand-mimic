@@ -1,0 +1,11 @@
+n,mode,dry_run,t_countdown,t_shoot,t_chosen_ms,chosen_before_window,commit,nonce,verified,robot_planned,user,lock_ms,robot,throw_cmd_ms,outcome,reason,scored,score_user,score_robot,score_tie,robot_write_ms,robot_start_ms,robot_reached_ms
+1,rigged,0,1015416.315,1015418.415,,,,,,,scissors,100,rock,100,robot,,1,0,1,0,160,,161
+2,rigged,0,1015421.114,1015423.214,,,,,,,paper,133,scissors,133,robot,,1,0,2,0,185,236,578
+3,rigged,0,1015425.945,1015428.045,,,,,,,scissors,32,rock,32,robot,,1,0,3,0,86,,88
+4,rigged,0,1015438.372,1015440.472,,,,,,,,,rock,,again,hand lost,0,0,0,0,,,
+5,rigged,0,1015449.835,1015451.935,,,,,,,scissors,299,rock,299,robot,,1,0,1,0,367,,369
+6,rigged,0,1015454.967,1015457.067,,,,,,,paper,199,scissors,199,robot,,1,0,2,0,273,324,666
+7,rigged,0,1015460.430,1015462.530,,,,,,,rock,267,paper,267,robot,,1,0,3,0,320,372,720
+8,rigged,0,1015471.426,1015473.526,,,,,,,scissors,299,rock,299,robot,,1,0,1,0,357,,359
+9,rigged,0,1015476.890,1015478.990,,,,,,,scissors,436,rock,436,robot,,1,0,2,0,493,,495
+10,rigged,0,1015482.855,1015484.955,,,,,,,,,rock,,again,no throw,0,0,2,0,,,

@@ -22,3 +22,15 @@ hand_mimic/logs/*.mov
 .DS_Store
 # U2 camera frames with landmarks (show a person's hand / face): keep local
 hand_mimic/logs/figures/landmarks_*
+
+# final paper: course requirements + IEEE template (keep local)
+final_paper/
+
+# videos, course report and photos that show faces: keep local
+videos/
+report/
+hand_mimic/logs/figures/tracker_landmarks_*
+paper/main.pdf
+paper/main_draft*.tex
+paper/figures/setup_rigged.jpg
+paper/figures/mimic_frames.jpg

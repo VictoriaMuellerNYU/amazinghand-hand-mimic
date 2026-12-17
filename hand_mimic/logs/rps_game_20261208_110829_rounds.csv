@@ -1,0 +1,6 @@
+n,mode,dry_run,t_countdown,t_shoot,t_chosen_ms,chosen_before_window,commit,nonce,verified,robot_planned,user,lock_ms,robot,throw_cmd_ms,outcome,reason,scored,score_user,score_robot,score_tie,robot_write_ms,robot_start_ms,robot_reached_ms
+1,fair,0,1015370.693,1015372.793,-2100,1,fbc97ed5f1b9e9597c8c2fb9cfd6fb3b720886922af0175285713cd4c4a4e7d3,d1a68b489c5fca34a81b905787aae31e,1,scissors,scissors,298,scissors,298,tie,,1,0,0,1,373,427,775
+2,fair,0,1015376.357,1015378.457,-2100,1,2cefb6810948604ad56b9d2b136427aa5174a8b7d02d0be720d9a3fb88479771,f3b1d255b358ed4ee628b3dc259642b0,1,rock,paper,66,rock,66,user,,1,1,0,1,117,,119
+3,fair,0,1015381.188,1015383.288,-2100,1,5d2927f5dafdb2534cd545ab8b33fee13746d731e24c1ae98f8d75421c6c8ec9,a482c31eae5f79c973067ee809c2366b,1,rock,paper,135,rock,135,user,,1,2,0,1,197,,199
+4,fair,0,1015387.085,1015389.185,-2100,1,e965e61883458ce8d2dbd8739a8c0f34af7adec148a00866d084b7240c68c154,2d1114fd06cded098a1874d40f11489e,1,rock,rock,266,rock,266,tie,,1,2,0,2,323,,325
+5,fair,0,1015394.416,1015396.516,-2100,1,9a2f3a5b50fb788b8342198a7f3d82216d45f6ecabc5a7959c51d15e3bf1dff3,6c0e0f6574afcb62db911e4bec7ecb65,1,paper,scissors,66,paper,66,user,,1,3,0,2,116,169,518

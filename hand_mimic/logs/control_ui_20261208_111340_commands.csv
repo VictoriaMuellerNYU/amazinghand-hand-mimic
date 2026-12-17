@@ -1,0 +1,14 @@
+t_s,command,speed,reached_ms,how,max_err_deg,worst_servo,updates_per_s
+2.259,half,3,419,within 5°,1.34,7,46.0
+4.441,rock,3,418,within 5°,2.80,1,46.2
+6.818,scissors,3,761,within 5°,0.79,6,47.3
+8.779,paper,3,760,within 5°,0.62,2,47.3
+10.497,fist,3,781,within 5°,2.80,1,48.2
+16.697,open,3,761,within 5°,0.88,6,48.2
+20.317,middle close,5,501,within 5°,1.54,4,46.4
+21.911,middle open,5,487,within 5°,0.88,6,50.6
+30.232,middle close,5,487,within 5°,1.54,4,49.5
+31.471,middle open,5,488,within 5°,0.88,6,50.6
+36.916,index close,5,503,within 5°,2.80,1,46.2
+38.816,index open,5,483,within 5°,0.88,6,47.4
+46.658,open (before comparison),3,6,within 5°,0.88,6,40.7

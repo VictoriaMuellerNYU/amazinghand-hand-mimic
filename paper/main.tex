@@ -1,0 +1,665 @@
+%% Final paper, BE-GY 6353 B, Project 3 (Dexterous Hand)
+%% Final version (2026-12-17).
+
+\documentclass[journal]{IEEEtran}
+
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{siunitx}
+\usepackage{url}
+
+\graphicspath{{figures/}}
+\hyphenation{Amaz-ing-Hand Media-Pipe}
+
+\begin{document}
+
+\title{A Webcam-Controlled Robotic Hand that Plays\\Rock-Paper-Scissors
+for Gamified Hand Rehabilitation}
+
+\author{Victoria~Mueller%
+\thanks{V. Mueller is with the Tandon School of Engineering, New York
+University, Brooklyn, NY, USA. Course project for BE-GY 6353 B, Intelligent
+Healthcare Systems and Technologies, December 2026.}}
+
+\markboth{BE-GY 6353 B Final Project, December~2026}%
+{Mueller: Webcam-Controlled Robotic Hand for Gamified Hand Rehabilitation}
+
+\maketitle
+
+% ===========================================================================
+\begin{abstract}
+Hand function often remains impaired after a stroke, and recovery requires
+far more repetitions of movement than therapy sessions provide. Games can make
+these repetitions more motivating. This paper presents a system in which an
+open-source four-finger robotic hand (Pollen Robotics AmazingHand) plays
+rock-paper-scissors (RPS) against a person whose hand is observed only by a
+laptop webcam. Hand landmarks from MediaPipe are converted into calibrated
+finger curls, smoothed with a One-Euro filter, and classified as rock, paper or
+scissors; scissors requires finger individuation, a skill that is often lost
+after stroke. In a fair mode, the robot commits to its choice with a SHA-256
+hash before the person throws. In a rigged mode, the robot answers the
+person's throw, which also shows how a therapist could set the win rate. In
+tests with one healthy participant, the classifier read 59 of 60 prompted
+throws correctly (98.3\,\%), all 33 fair-mode commitments were verified, and
+the robot won 17 of 17 rounds in rigged mode, reaching its pose
+462\,$\pm$\,35\,ms after the person's throw was recognized. A webcam and an
+open-source robotic hand are thus sufficient for an engaging hand exercise;
+the next steps are a shorter response delay and a study with stroke
+patients.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Rehabilitation robotics, gamification, hand tracking, MediaPipe, dexterous
+robotic hand, stroke, human--robot interaction.
+\end{IEEEkeywords}
+
+% ===========================================================================
+\section{Introduction}
+
+Stroke is one of the leading causes of death and long-term
+disability worldwide: in 2019, there were about 12.2~million new strokes and
+101~million people living after a stroke \cite{feigin2021gbd}. Many survivors
+are left with an impaired arm and hand. In a cohort of 102
+patients with acute stroke, only 38\,\% had regained some dexterity after six
+months, and only 11.6\,\% had recovered full function
+\cite{kwakkel2003dexterity}. A characteristic deficit is the loss of
+\emph{finger individuation}, the ability to move one finger while the others
+stay still; after damage to the motor cortex or corticospinal tract, finger
+muscles are activated less selectively, and this loss of selectivity is
+associated with reduced hand function \cite{lang2004individuation}.
+
+Recovering hand function requires a large amount of task-specific practice,
+but therapy provides little of it. In an observational study of 312 therapy
+sessions, sessions that included functional upper-limb practice contained on
+average only 32 repetitions, far fewer than the doses that drive recovery in
+animal models \cite{lang2009practice}. Practice at home can add repetitions,
+but only if patients keep doing it. Reported adherence to home-based upper-limb
+practice ranges from 13\,\% to 140\,\% of the prescribed dose, and patients
+are less likely to adhere when sessions are more frequent or the program lasts
+longer \cite{neibling2021home}. Home exercise therefore needs to be motivating as well
+as effective.
+
+Two approaches address this need. In a Cochrane review, virtual reality and
+interactive video games were not better than conventional therapy, but they
+improved arm function when added to usual care, although the evidence was of
+low quality \cite{laver2017vr}. In mirror
+therapy, the patient watches the mirror image of the unaffected hand, so that
+the affected hand appears to move; this improved motor function after stroke
+with moderate-quality evidence \cite{thieme2018mirror}. A robotic hand that
+copies or answers the patient's hand could combine both ideas: it turns
+practice into a game and shows a physical hand that moves with the patient.
+In this project, we explored such a setup with nothing attached to the
+patient's hand: a standard laptop webcam observes the hand, and an
+open-source robotic hand responds.
+
+As the exercise, we chose the game rock-paper-scissors (RPS). Each round
+requires one short, timed movement: rock is a full fist, paper is a fully open
+hand, and scissors requires the index and middle fingers to extend while the
+ring finger stays flexed, i.e., finger individuation. Because every throw is
+recognized and logged, the game also measures performance, such as which
+gestures a person can form and how quickly.
+
+The game has two modes. In the \emph{fair} mode, the robot picks its throw at
+random and commits to it with a cryptographic hash before the person throws,
+so the person can verify that the robot does not cheat. In the \emph{rigged}
+mode, the robot reads the person's throw and answers it. This mode is a
+stress test of the whole camera-to-robot loop, similar in idea to a
+high-speed robotic hand from the University of Tokyo that always wins RPS by
+recognizing the human hand shape within about 1\,ms \cite{janken}; our system
+uses an ordinary webcam instead of high-speed vision. Because the robot knows
+the person's throw, the same mechanism also allows it to \emph{lose} on
+purpose, so a therapist could set the win rate to keep a patient motivated.
+
+The contributions of this paper are: (1) a safe servo driver and a measured
+speed characterization of the AmazingHand; (2) calibrated finger curls from a
+single webcam, used both for a mimic mode and for a gesture classifier with
+98.3\,\% accuracy; and (3) an RPS game with a verifiable fair mode and a
+rigged mode, including a breakdown of the delay from the person's throw to the
+robot's pose. Section~II describes the system and the test protocols,
+Section~III reports the results, and Section~IV discusses error sources,
+limitations and next steps.
+
+% ===========================================================================
+\section{Methods}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{pipeline_no_ui.png}
+\caption{System overview. MediaPipe converts each webcam image into 21 hand
+landmarks, from which finger curls (0\,=\,open, 1\,=\,fist) are computed and
+filtered. The curls either drive the robot directly (mimic) or are classified
+as an RPS gesture (game). Only the servo driver writes to the servos; it
+clamps angles and speeds and reads the angles back for the logs. Labels D1--D3
+mark the project deliverables (D1 robot control, D2 tracking and mimic, D3
+game).}
+\label{fig:block}
+\end{figure*}
+
+Fig.~\ref{fig:block} gives an overview of the system, and Fig.~\ref{fig:setup}
+shows the setup. The software was written in Python 3.12, and all logged tests
+except T1b (Section~II-F) were run on a MacBook Pro (13-inch, Apple M2, 2022, 16\,GB) with its built-in
+720p FaceTime HD camera. The demonstration video and test T1b were recorded with the same programs on
+a second laptop running Windows.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.85\columnwidth]{setup_rigged.jpg}
+\caption{Setup during a rigged-mode round (frame from the demonstration
+video). Left: the AmazingHand playing scissors. Right: the game screen with the
+webcam image, the tracked landmarks, the score and the result. The person's
+real hand (paper) is in the same shot.}
+\label{fig:setup}
+\end{figure}
+
+\subsection{Hardware}
+The robot is the open-source AmazingHand by Pollen Robotics
+\cite{amazinghand}, a 3D-printed right hand with four fingers (index, middle,
+ring and thumb). Each finger is driven by two Feetech SCS0009 servos acting in
+parallel: when both servos turn in the same direction, the finger flexes; when
+they turn in opposite directions, it tilts sideways. All eight servos share
+one serial bus (1\,Mbit/s, 5\,V supply), which is accessed with the
+\texttt{rustypot} library; unlike the CAN-bus hand described in the course
+brief, the AmazingHand uses this serial servo bus. Angles are given relative
+to a calibrated middle position of each servo. In these angles, a finger is
+open at $(\theta_1,\theta_2)=(-35^\circ,35^\circ)$ and closed at
+$(90^\circ,-90^\circ)$. The servo speed setting ranges from 1 (slowest) to 7
+(fastest used here).
+
+\subsection{Driver and safety}
+A single module (\texttt{hand\_driver.py}) is the only code that writes to the
+servos. It clamps every angle to $[-90^\circ,90^\circ]$ and every speed to
+$[1,7]$; speed 0, which means ``unlimited'' on these servos, is never sent.
+Before the first move, the driver prints all eight targets and waits for the
+operator to press Enter. On Ctrl+C, on an error, or when the window is closed,
+a safe stop opens the hand at speed~3 and then switches the torque off. In
+tests, the hand was open 0.29--0.81\,s after Ctrl+C, including during a
+full-speed move, and the read-back torque was 0 on all eight servos. During
+every test, the driver reads back all servo angles ($\approx$\,0.5\,ms per
+servo) and writes them to a CSV log, which serves as the ground truth for the
+robot's motion.
+
+\subsection{Hand tracking and finger curl}
+The webcam image is processed at 640\,$\times$\,480 pixels by the MediaPipe
+HandLandmarker \cite{zhang2020mediapipe}, which returns 21 landmarks per hand.
+A separate capture thread passes on only the newest frame, which raised the
+processing rate from 15 to 27.7 frames per second (FPS). Because the image is
+mirrored for the user, MediaPipe's left/right labels are swapped, and only the
+right hand is used.
+
+For the index, middle and ring fingers, the curl is derived from the distance
+$d$ between the finger base and the fingertip. To make it independent of the
+distance to the camera, $d$ is divided by the palm length (landmarks 0 and 9,
+wrist to middle-finger base). It is then mapped to $[0,1]$ using a per-user
+calibration with an open hand ($d_\text{open}$) and a fist ($d_\text{fist}$):
+\begin{equation}
+c = \mathrm{clip}\!\left(\frac{d_\text{open} - d}{d_\text{open} - d_\text{fist}},\,0,\,1\right),
+\quad d = \frac{\lVert p_\text{tip} - p_\text{base}\rVert}{\lVert p_9 - p_0\rVert}.
+\label{eq:curl}
+\end{equation}
+The thumb barely changes its length in the image when it folds, so its curl is
+based instead on the 3-D distance from the thumb tip (landmark~4) to the base
+of the little finger (landmark~17). All curls are smoothed with a One-Euro
+filter \cite{casiez2012oneeuro} ($f_{c,\min}=1.0$\,Hz, $\beta=3.0$), which
+smooths strongly when the hand is still and only weakly when it moves fast.
+
+In mimic mode, each curl is mapped linearly to both servos of the
+corresponding robot finger:
+\begin{equation}
+\theta_1 = -35^\circ + 125^\circ\, c, \qquad \theta_2 = -\theta_1.
+\label{eq:map}
+\end{equation}
+The robot moves at speed~3, and a finger is sent a new command only when one
+of its two target angles has changed by at least 2$^\circ$, which reduces the
+traffic on the servo bus. This mapping covers flexion only. Because the two servos of a finger tilt it
+sideways when they turn in opposite directions, teammates (A.~Nichols and
+D.~Panchamia) extended the mimic mode with side-to-side finger motion (abduction). For each finger, the angle
+of its first segment relative to the palm is compared with a neutral value
+recorded over 12 frames of the open hand and smoothed with the One-Euro
+filter. Beyond a dead zone of 2$^\circ$, this angle is mapped to a sideways
+tilt of the robot finger that reaches the end of its range at 15$^\circ$ of
+human motion (5$^\circ$ for the middle finger), and the tilt fades out as the
+finger bends. This extension is shown in the demonstration video; the
+measurements of the mimic mode in Section~III used the flexion-only mapping
+(\ref{eq:map}).
+
+\subsection{Rock-paper-scissors game}
+\emph{Classifier.} Each frame is classified from the index, middle and ring
+curls; the thumb is ignored. A finger counts as closed above 0.6 and as open
+below 0.35. Three closed fingers are rock, three open fingers are paper, and
+open index and middle fingers with a closed ring finger are scissors; every
+other combination is ``unclear''.
+
+\emph{Round.} The screen counts 1\,--\,2\,--\,3\,--\,SHOOT with a sound, one
+beat every 0.7\,s, while the person and the robot pump their fists; the robot
+opens its fingers by 20\,\% of their range on each beat (speed~3). The
+person's throw \emph{locks} as soon as three consecutive frames show the same
+gesture within a window from 0.1\,s before to 0.8\,s after SHOOT. Because the
+fist is also the countdown pose, rock is accepted only from 250\,ms after
+SHOOT. Once locked, the throw cannot change. The robot then throws at speed~7.
+At this speed, the thumb and index finger collide when they close at the same
+time, so in fast closing moves the index, middle and ring fingers start
+100\,ms after the thumb. A match ends when one side has won three rounds.
+
+\emph{Fair mode.} At the start of the countdown, the robot picks rock, paper
+or scissors at random and displays the first characters of
+$\text{SHA-256}(\text{choice}\,\|\,\text{nonce})$, where the nonce is a
+128-bit random number. The full hash is logged and checked after the game.
+The robot reveals its choice only after the person's throw has locked, so it
+never moves before the person has thrown. The person's throw therefore
+determines only \emph{when} the committed choice is shown, never \emph{which}
+choice it is.
+
+\emph{Rigged mode.} The robot plays the move that beats the locked throw.
+
+\subsection{Software development and verification}
+The software, the unit tests and the plotting scripts were written with the AI
+coding assistant Claude Code (Anthropic) with the Claude Opus~5.5 model. The
+author set the specifications,
+safety rules and design decisions, and ran every test on the hardware and the
+camera. To check the AI's output, development was split into checkpoints
+(robot only, camera only, game without robot, game with robot), and a
+checkpoint counted as complete only when its test had passed on the real
+hardware and the measured value had been recorded. Logic that does not require
+hardware was covered by 132 unit tests using a simulated servo bus and a
+simulated clock (driver 17, motion log 25, game logic 61, control interface
+29). All prompts and AI mistakes were logged, and every number reported in
+this paper was traced back to a log file. The code, the test logs and the plotting scripts
+are available at
+\url{https://github.com/VictoriaMuellerNYU/amazinghand-hand-mimic}; the
+teammates' extensions are on their own branches of this repository.
+
+\subsection{Test protocols}
+\begin{itemize}
+  \item \emph{T1 Robot speed:} the middle finger closes and opens alone at
+        speeds 1, 3, 5 and 7, three trials each. Ground truth: servo read-back
+        vs.\ commanded target.
+  \item \emph{T1b Target angles:} index and middle finger moved from open
+        ($-35^\circ$) to $\theta_1=0^\circ$, 30$^\circ$ and 60$^\circ$ at
+        speeds 1--4, in two runs (48 moves), recorded by D.~Panchamia on a
+        second computer. Settling time: from the command until both servos stay
+        within 5$^\circ$ of the target for at least 100\,ms.
+  \item \emph{T2 Poses:} the rock, paper and scissors poses at speed~3, and
+        all six transitions between them at speed~7, three trials each, with
+        read-back every 4\,ms.
+  \item \emph{T3 Tracking:} guided phases with the camera only (open hand,
+        fist, one finger at a time, 50\,cm further from the camera, hand held
+        still).
+  \item \emph{T3b Mimic:} a 30\,s live run of the mimic mode with the robot,
+        with the program's summary of loop rate and servo commands.
+  \item \emph{T4 Gesture recognition:} the screen requests a random gesture,
+        20 throws per gesture. Ground truth: the requested gesture.
+  \item \emph{T5 Game:} full matches against the robot in fair and rigged
+        mode. Ground truth for fairness: the logged hash; for timing: the servo
+        read-back in every camera frame.
+\end{itemize}
+All tests involving a human hand were performed by one healthy adult (the
+author).
+
+% ===========================================================================
+\section{Results}
+
+\subsection{Robot speed and accuracy}
+Fig.~\ref{fig:speed} and Table~\ref{tab:speed} show the results of the
+middle-finger test (T1). The time to move from 10\,\% to 90\,\% of the range
+decreased from 1750\,ms at speed~1 to 251\,ms at speed~7. The product of move
+time and speed setting stayed at about 1750\,ms, i.e., the move time is
+inversely proportional to the setting. Across three trials, the standard
+deviation was at most 5\,ms, far smaller than the smallest difference between
+two speed settings (96\,ms). The final error was at most 1.5$^\circ$, and the
+other fingers moved by at most 0.3$^\circ$, which corresponds to one read-back
+step.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.75\columnwidth]{speed_middle.png}
+\caption{Middle-finger angle $\theta_1$ (read-back) after a close (top) or
+open (bottom) command at four speed settings (dashed: target).}
+\label{fig:speed}
+\end{figure}
+
+\begin{table}[!t]
+\caption{Middle-finger motion, mean $\pm$ SD of 3 trials (T1)}
+\label{tab:speed}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Speed & Close 10--90\,\% & Open 10--90\,\% & Dead time & Final error \\
+ & (ms) & (ms) & (ms) & max ($^\circ$) \\
+\midrule
+1 & 1750 $\pm$ 1 & 1730 $\pm$ 5 & 115 $\pm$ 3 & 1.5 \\
+3 & \phantom{0}586 $\pm$ 0 & \phantom{0}573 $\pm$ 2 & \phantom{0}65 $\pm$ 11 & 1.5 \\
+5 & \phantom{0}347 $\pm$ 0 & \phantom{0}343 $\pm$ 1 & \phantom{0}55 $\pm$ 5\phantom{0} & 1.2 \\
+7 & \phantom{0}251 $\pm$ 1 & \phantom{0}245 $\pm$ 3 & \phantom{0}49 $\pm$ 4\phantom{0} & 1.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The game poses were similarly accurate (T2). At speed~3, the largest
+read-back error was 2.8$^\circ$ (servo~1 in rock, a repeatable offset), and all
+other servos were within 1.1$^\circ$. At speed~7, the robot reached the new
+pose, defined as all servos within 5$^\circ$ of the target, in
+376\,$\pm$\,2\,ms for rock$\to$paper and 367\,$\pm$\,1\,ms for
+rock$\to$scissors; these are the two moves the robot makes in the game.
+Paper$\to$rock took 485\,$\pm$\,2\,ms because of the 100\,ms finger delay.
+Between the command and the first movement, there was a dead time of
+43--54\,ms. With the finger delay, no collision between thumb and index
+finger occurred in 16 of 16 moves.
+
+The target-angle test (T1b, Table~\ref{tab:angles}) confirmed these results
+on a second computer and at intermediate angles. All 48 moves settled, the
+final error was at most 0.63$^\circ$ (mean 0.34$^\circ$), and the settling
+time of the same move differed by at most 10.5\,ms between the two runs. As
+in T1, the settling time grew with the distance to travel and fell with the
+speed setting.
+
+\begin{table}[!t]
+\caption{Target-angle test (T1b): settling time in ms, mean $\pm$ SD over
+index and middle finger and two runs ($n=4$ per cell)}
+\label{tab:angles}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Target $\theta_1$ & Speed 1 & Speed 2 & Speed 3 & Speed 4 \\
+\midrule
+0$^\circ$  & \phantom{0}588 $\pm$ 7\phantom{0} & 318 $\pm$ 3 & 232 $\pm$ 2 & 189 $\pm$ 2 \\
+30$^\circ$ & 1103 $\pm$ 2\phantom{0} & 578 $\pm$ 2 & 403 $\pm$ 2 & 315 $\pm$ 2 \\
+60$^\circ$ & 1634 $\pm$ 12 & 843 $\pm$ 6 & 583 $\pm$ 6 & 451 $\pm$ 4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Hand tracking}
+Table~\ref{tab:tracking} summarizes the tracking test (T3). The tracker ran at
+27.7\,FPS, of which MediaPipe took 23.3\,ms per frame. With the swapped
+labels, the right hand was selected in 277 of 277 frames, and a left hand
+alone was never used (0 of 278 frames). After calibration, the curls were at
+most 0.01 for an open hand and at least 1.00 for a fist. Bending one finger
+changed the curl of another finger by at most 0.16 (thumb on ring finger), and
+moving 50\,cm further from the camera changed the curls by at most 0.08. With
+the hand held still, the One-Euro filter reduced the curl jitter from
+$\sigma=0.0085$ to 0.0061 ($-28$\,\%) at about 10\,ms of added delay, whereas a
+three-frame moving average achieved only $-14$\,\% at 36\,ms. Via
+(\ref{eq:map}), the remaining jitter corresponds to about 1$^\circ$ of robot
+angle.
+
+\begin{table}[!t]
+\caption{Camera tracking (T3), right hand, 640\,$\times$\,480}
+\label{tab:tracking}
+\centering\footnotesize
+\begin{tabular}{@{}lc@{}}
+\toprule
+Measure & Value \\
+\midrule
+Tracking rate & 27.7 FPS \\
+Right hand chosen / left hand alone used & 277/277 / 0/278 \\
+Curl, open hand / fist & $\le$ 0.01 / $\ge$ 1.00 \\
+Single-finger crosstalk & $\le$ 0.16 \\
+Change at +50\,cm distance & $\le$ 0.08 \\
+Jitter $\sigma$, raw / One-Euro & 0.0085 / 0.0061 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Mimic mode on the robot}
+In a 30\,s live run with the robot connected, the complete mimic loop
+(camera, tracking, mapping and servo commands) processed 828 frames, i.e.,
+27.7\,FPS, the same rate as tracking alone, so commanding the robot did not
+slow down the loop. Owing to the 2$^\circ$ dead band, 396 finger commands were
+sent (13.2 per second) instead of about 111 per second (four fingers at every
+frame). One servo command took 4.63\,ms on average (maximum 10.38\,ms). When
+the run was stopped, the safe stop opened the hand within 0.17\,s and switched
+the torque off.
+
+Fig.~\ref{fig:mimic} shows the mimic mode in the demonstration video. The
+person's hand, the tracked landmarks on the screen and the robot are visible
+in the same shot, and the robot copies a fist, an open hand, and a gesture in
+which only the index and middle fingers are extended. The figure gives a
+qualitative view of the alignment between the human and the robot hand.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{mimic_frames.jpg}
+\caption{Mimic mode (frames from the demonstration video). Left: fist. Middle:
+open hand. Right: index and middle fingers extended, ring finger and thumb
+flexed. In each frame, the robot (left) copies the person's hand (top right),
+whose tracked landmarks are shown on the laptop screen.}
+\label{fig:mimic}
+\end{figure*}
+
+\subsection{Gesture recognition}
+In the gesture test (T4, Table~\ref{tab:confusion}), 59 of 60 requested
+throws were read correctly (98.3\,\%). No throw was assigned to a wrong
+gesture; one paper throw was classified as ``unclear'' because the index
+finger did not open far enough. In 10 further throws with fist pumping during
+the countdown, all gestures were read correctly. Paper and scissors locked
+shortly after SHOOT (66\,$\pm$\,82\,ms and 19\,$\pm$\,40\,ms), whereas rock
+locked after 276\,$\pm$\,45\,ms, close to the earliest possible time set by
+the 250\,ms rule.
+
+\begin{table}[!t]
+\caption{Gesture recognition, 20 requested throws per gesture (T4)}
+\label{tab:confusion}
+\centering\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Asked $\backslash$ Read & Rock & Paper & Scissors & Unclear \\
+\midrule
+Rock & 20 & 0 & 0 & 0 \\
+Paper & 0 & 19 & 0 & 1 \\
+Scissors & 0 & 0 & 20 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Rock-paper-scissors with the robot}
+Table~\ref{tab:rps} summarizes the game test (T5), with 33 fair and 17 rigged
+scored rounds over five sessions. In fair mode, all 33 commitments were
+verified, and the robot's choices (rock/paper/scissors 11/9/13) did not differ
+from a uniform distribution ($\chi^2=0.73$, $p=0.70$). The person won 13
+rounds, the robot 11, and 9 were ties, close to the one third each expected
+against a random opponent. In rigged mode, the robot won all 17 rounds.
+
+Fig.~\ref{fig:rps} shows the timing of two fair rounds. In 31 rounds, the
+robot had to move after the person's throw locked; in the remaining rounds it
+was already in its rock pose. It never started moving before the throw had
+locked (0 of 31). Across these rounds, the robot reached its pose
+462\,$\pm$\,35\,ms after the lock (range 428--629\,ms). In fair mode
+(458\,$\pm$\,17\,ms, $n=22$), this delay consisted of 66\,$\pm$\,10\,ms from
+the lock to the servo command (camera frame, MediaPipe and game loop),
+54\,$\pm$\,5\,ms of servo dead time, and 338\,$\pm$\,16\,ms of travel. Rigged
+mode had the same travel time (341\,$\pm$\,3\,ms), but one round took 629\,ms
+in total because the game loop stalled for one frame (205\,ms from the lock to
+the command).
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{rps_rounds_20261207_224216.png}
+\caption{Two fair-mode rounds. Top: the person's finger curls from the camera.
+Bottom: the robot's finger flexion from servo read-back. The robot pumps three
+times and throws only after the person's throw has locked (dashed line);
+dotted line: robot pose reached.}
+\label{fig:rps}
+\end{figure}
+
+\begin{table}[!t]
+\caption{Rock-paper-scissors against the robot (T5)}
+\label{tab:rps}
+\centering\footnotesize
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Measure & Fair & Rigged \\
+\midrule
+Scored rounds & 33 & 17 \\
+Person / robot / tie & 13 / 11 / 9 & 0 / 17 / 0 \\
+Robot rock/paper/scissors & 11 / 9 / 13 & 8 / 3 / 6 \\
+Commitments verified & 33/33 & --- \\
+Robot moved before lock & 0/22 & 0/9 \\
+Lock $\to$ robot pose (ms) & 458 $\pm$ 17 & 471 $\pm$ 60 \\
+Game loop rate in countdown & 20.7 FPS & 20.7 FPS \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ===========================================================================
+\section{Discussion}
+
+\emph{Error sources.} The robot side was accurate and repeatable: its largest
+error (2.8$^\circ$) was a constant offset of one servo, and the read-back
+resolution is 0.29$^\circ$. Most of the uncertainty therefore lies on the
+camera side. A frame takes about 56\,ms from capture to processed curls,
+frames are occasionally dropped (95th percentile of the frame interval:
+67\,ms), and with servo read-back in the loop, the game ran at only
+20.7\,FPS, which explains the one stalled round. In addition, the game timing
+(T5) was measured once per camera frame, so its resolution is one frame
+($\approx$\,36\,ms) rather than the 4\,ms of the pose test (T2).
+
+\emph{Limitations.} First, the person's palm must face the camera. When the
+hand was turned to the side, MediaPipe lost the hand or the fingers occluded
+each other, the curls became wrong, and the left/right label could flip; we
+observed this repeatedly but did not quantify it. Second, the robot answers
+about 460\,ms after the throw locks, which is too slow to appear simultaneous.
+The delay breakdown shows why: about 70\,ms are spent on the camera and
+processing, 55\,ms on servo dead time, and 340\,ms on travel at the servos'
+maximum speed, so faster servos or an earlier prediction of the throw would be
+needed. Third, because the fair mode reveals the robot's choice only after the
+person's throw has locked, it looks like a reaction, even though the hash
+proves that it is not. Fourth, the mimic mode was demonstrated on video, where
+the robot follows opening, closing and single fingers; a quantitative
+evaluation of its accuracy and delay is a natural next step. Fifth, the AmazingHand has four fingers, so the person's
+little finger is neither copied by the robot nor used by the classifier; for
+rehabilitation, where whole-hand opening and closing involve all five
+fingers, a five-finger hand or at least tracking of the little finger would be
+needed. Finally, all
+tests with a human hand were performed by one healthy person, so no
+statement about patients or clinical outcomes can be made.
+
+\emph{AI-assisted development.} The checks described in Section~II-E caught
+several mistakes of the AI coding assistant. The most instructive one concerned
+hand tracking: the assistant trusted MediaPipe's left/right label although the
+webcam image is mirrored, and it first disputed the author's observation that
+the wrong hand was being tracked, citing its own test results. A screenshot in
+which a left hand was labelled ``Right'' with 0.96 confidence settled the
+question. After the labels were swapped, the right hand was selected in 277 of
+277 frames. The lesson was that a direct observation and a measured number
+must take priority over an assumption, including the assistant's; this became
+the rule that no checkpoint counts as complete without a measured value.
+
+\emph{Clinical relevance and next steps.} The introduction identified two
+needs: more repetitions and more motivation. Compared with the two approaches
+reviewed there, the system combines elements of both. Like a virtual-reality
+game \cite{laver2017vr}, it turns practice into a game, but the opponent is a
+physical hand rather than an avatar on a screen, and no glove or controller
+is needed. Like mirror therapy \cite{thieme2018mirror}, the mimic mode shows a
+hand that moves with the patient, but it is driven by the patient's own
+movement, so it can also follow the affected hand. Unlike the high-speed RPS
+robot \cite{janken}, which is built to win every round with a dedicated
+high-speed camera, the system uses a standard laptop webcam, and its win rate
+can be chosen. In contrast to these approaches, however, its clinical effect
+has not yet been tested. The game addresses both needs, and it
+already records the data a therapist would need: which gestures a person can
+form, how quickly after SHOOT, and whether scissors, and thus individuation,
+succeeds. The next steps are an adaptive mode that uses the rigged mechanism
+to reach a target win rate, a version for the left hand, an earlier prediction
+of the throw to reduce the delay, a measurement of the effect of hand
+orientation, and a usability study with stroke patients and therapists.
+
+% ===========================================================================
+\section{Conclusion}
+A plain webcam and an open-source robotic hand are sufficient to play
+rock-paper-scissors as a hand exercise. The gesture classifier reached
+98.3\,\% accuracy without confusing two gestures, the fair mode was verifiable
+in 33 of 33 rounds, and the rigged mode won 17 of 17 rounds, with the robot
+reaching its pose 462\,$\pm$\,35\,ms after the throw was recognized. The main
+next steps are a shorter delay, robustness to hand orientation, and tests
+with patients. Because the game already logs every throw, its tracking data
+could also be turned into a progress report for the therapist or physician
+that quantifies the patient's recovery over sessions, for example the range
+of finger opening and closing, finger individuation, and reaction time.
+
+% ===========================================================================
+\section*{Acknowledgment}
+The author thanks the teammates Alexander Nichols and Diya Panchamia.
+A.~Nichols added side-to-side finger motion to the mimic mode and improved the
+webcam capture; D.~Panchamia refined the side-to-side motion and recorded the
+target-angle test (T1b); the control interface was built by the team
+together, and both teammates recorded the demonstration video. The author also
+thanks Prof.\ Hao Su, the course instructor, and the Biomechatronics and
+Intelligent Robotics (BIRO) Lab at NYU for 3D printing and assembling the hand
+and for lending it to us, and Pollen Robotics for making the hand open source.
+
+% ===========================================================================
+\section*{AI Use Statement}
+Claude Code (Anthropic), with the Claude Opus~5.5 model, was used to write the software, the unit tests and the
+plotting scripts (see Section~II-E), and to draft and edit the text of this
+paper. The author checked all results against the logs and reviewed and
+approved the final text.
+
+% IEEE-style references.
+\begin{thebibliography}{12}
+
+\bibitem{feigin2021gbd}
+GBD 2019 Stroke Collaborators (V.~L. Feigin \emph{et al.}), ``Global,
+regional, and national burden of stroke and its risk factors, 1990--2019: A
+systematic analysis for the Global Burden of Disease Study 2019,''
+\emph{Lancet Neurol.}, vol.~20, no.~10, pp.~795--820, 2021.
+
+\bibitem{kwakkel2003dexterity}
+G.~Kwakkel, B.~J. Kollen, J.~van~der~Grond, and A.~J.~H. Prevo, ``Probability
+of regaining dexterity in the flaccid upper limb: Impact of severity of
+paresis and time since onset in acute stroke,'' \emph{Stroke}, vol.~34,
+no.~9, pp.~2181--2186, 2003.
+
+\bibitem{lang2004individuation}
+C.~E. Lang and M.~H. Schieber, ``Reduced muscle selectivity during
+individuated finger movements in humans after damage to the motor cortex or
+corticospinal tract,'' \emph{J. Neurophysiol.}, vol.~91, no.~4,
+pp.~1722--1733, 2004.
+
+\bibitem{lang2009practice}
+C.~E. Lang \emph{et al.}, ``Observation of amounts of movement practice
+provided during stroke rehabilitation,'' \emph{Arch. Phys. Med. Rehabil.},
+vol.~90, no.~10, pp.~1692--1698, 2009.
+
+\bibitem{neibling2021home}
+B.~A. Neibling, S.~M. Jackson, K.~S. Hayward, and R.~N. Barker,
+``Perseverance with technology-facilitated home-based upper limb practice
+after stroke: A systematic mixed studies review,'' \emph{J. NeuroEng.
+Rehabil.}, vol.~18, art.~43, 2021.
+
+\bibitem{laver2017vr}
+K.~E. Laver, B.~Lange, S.~George, J.~E. Deutsch, G.~Saposnik, and M.~Crotty,
+``Virtual reality for stroke rehabilitation,'' \emph{Cochrane Database Syst.
+Rev.}, no.~11, art.~CD008349, 2017.
+
+\bibitem{thieme2018mirror}
+H.~Thieme \emph{et al.}, ``Mirror therapy for improving motor function after
+stroke,'' \emph{Cochrane Database Syst. Rev.}, no.~7, art.~CD008449, 2018.
+
+\bibitem{janken}
+E.~Ackerman, ``Robot hand beats you at rock, paper, scissors 100\,\% of the
+time,'' \emph{IEEE Spectrum}, 2012 (Ishikawa Oku Laboratory, Univ. of
+Tokyo). [Online]. Available:
+\url{https://spectrum.ieee.org/robot-hand-beats-you-at-rock-paper-scissors-100-of-the-time}
+
+\bibitem{amazinghand}
+Pollen Robotics, ``AmazingHand,'' GitHub repository, 2025. [Online].
+Available: \url{https://github.com/pollen-robotics/AmazingHand} (accessed
+Dec. 17, 2026).
+
+\bibitem{zhang2020mediapipe}
+F.~Zhang \emph{et al.}, ``MediaPipe Hands: On-device real-time hand
+tracking,'' arXiv:2006.10214, 2020.
+
+\bibitem{casiez2012oneeuro}
+G.~Casiez, N.~Roussel, and D.~Vogel, ``1\,\texteuro{} filter: A simple
+speed-based low-pass filter for noisy input in interactive systems,'' in
+\emph{Proc. ACM CHI}, 2012, pp.~2527--2530.
+
+\end{thebibliography}
+
+\end{document}
