@@ -118,7 +118,9 @@ speed characterization of the AmazingHand; (2) calibrated finger curls from a
 single webcam, used both for a mimic mode and for a gesture classifier with
 98.3\,\% accuracy; and (3) an RPS game with a verifiable fair mode and a
 rigged mode, including a breakdown of the delay from the person's throw to the
-robot's pose. Section~II describes the system and the test protocols,
+robot's pose. The system was developed in a team of three students; this
+paper focuses on the parts the author mainly contributed, the mimic mode and
+the RPS game. Section~II describes the system and the test protocols,
 Section~III reports the results, and Section~IV discusses error sources,
 limitations and next steps.
 
@@ -256,10 +258,10 @@ choice it is.
 
 \subsection{Software development and verification}
 The software, the unit tests and the plotting scripts were written with the AI
-coding assistant Claude Code (Anthropic) with the Claude Opus~5.5 model. The
-author set the specifications,
-safety rules and design decisions, and ran every test on the hardware and the
-camera. To check the AI's output, development was split into checkpoints
+coding assistant Claude Code (Anthropic) with the Claude Opus~5.5 model. The team
+set the specifications, safety rules and design decisions together; the
+author, who mainly developed the mimic mode and the game, ran the tests
+reported here except T1b. To check the AI's output, development was split into checkpoints
 (robot only, camera only, game without robot, game with robot), and a
 checkpoint counted as complete only when its test had passed on the real
 hardware and the measured value had been recorded. Logic that does not require
@@ -314,7 +316,7 @@ step.
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=0.75\columnwidth]{speed_middle.png}
+\includegraphics[width=0.7\columnwidth]{speed_middle.png}
 \caption{Middle-finger angle $\theta_1$ (read-back) after a close (top) or
 open (bottom) command at four speed settings (dashed: target).}
 \label{fig:speed}
@@ -520,8 +522,7 @@ frames are occasionally dropped (95th percentile of the frame interval:
 
 \emph{Limitations.} First, the person's palm must face the camera. When the
 hand was turned to the side, MediaPipe lost the hand or the fingers occluded
-each other, the curls became wrong, and the left/right label could flip; we
-observed this repeatedly but did not quantify it. Second, the robot answers
+each other, the curls became wrong, and the left/right label could flip. Second, the robot answers
 about 460\,ms after the throw locks, which is too slow to appear simultaneous.
 The delay breakdown shows why: about 70\,ms are spent on the camera and
 processing, 55\,ms on servo dead time, and 340\,ms on travel at the servos'
@@ -560,10 +561,7 @@ movement, so it can also follow the affected hand. Unlike the high-speed RPS
 robot \cite{janken}, which is built to win every round with a dedicated
 high-speed camera, the system uses a standard laptop webcam, and its win rate
 can be chosen. In contrast to these approaches, however, its clinical effect
-has not yet been tested. The game addresses both needs, and it
-already records the data a therapist would need: which gestures a person can
-form, how quickly after SHOOT, and whether scissors, and thus individuation,
-succeeds. The next steps are an adaptive mode that uses the rigged mechanism
+has not yet been tested. The next steps are an adaptive mode that uses the rigged mechanism
 to reach a target win rate, a version for the left hand, an earlier prediction
 of the throw to reduce the delay, a measurement of the effect of hand
 orientation, and a usability study with stroke patients and therapists.
@@ -583,8 +581,8 @@ of finger opening and closing, finger individuation, and reaction time.
 
 % ===========================================================================
 \section*{Acknowledgment}
-The author thanks the teammates Alexander Nichols and Diya Panchamia.
-A.~Nichols added side-to-side finger motion to the mimic mode and improved the
+This work was a team project with Alexander Nichols and Diya Panchamia,
+whom the author thanks for their contributions and support. A.~Nichols added side-to-side finger motion to the mimic mode and improved the
 webcam capture; D.~Panchamia refined the side-to-side motion and recorded the
 target-angle test (T1b); the control interface was built by the team
 together, and both teammates recorded the demonstration video. The author also
@@ -642,8 +640,7 @@ stroke,'' \emph{Cochrane Database Syst. Rev.}, no.~7, art.~CD008449, 2018.
 
 \bibitem{janken}
 E.~Ackerman, ``Robot hand beats you at rock, paper, scissors 100\,\% of the
-time,'' \emph{IEEE Spectrum}, 2012 (Ishikawa Oku Laboratory, Univ. of
-Tokyo). [Online]. Available:
+time,'' \emph{IEEE Spectrum}, 2012. [Online]. Available:
 \url{https://spectrum.ieee.org/robot-hand-beats-you-at-rock-paper-scissors-100-of-the-time}
 
 \bibitem{amazinghand}
